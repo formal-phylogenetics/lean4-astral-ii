@@ -69,9 +69,11 @@ related_formalizations:
 
 status:
   scope: >-
-    Every mathematical claim of the paper and of its supplement (Fig. S14, Table S3) is formalized
-    and proved by the paper's arguments, except the running time with polytomies, whose paper's step
-    is refuted. Theorems 1 and 3 assume a binary rooted species tree. The
+    Every mathematical claim of the paper and of its supplement (Fig. S14, Table S3) is formalized,
+    and proved, or refuted where the audit finds it wrong (the description of Eq. (1), the claim that
+    Algorithm 2 computes the similarity, the worst case with polytomies). The proofs follow the
+    paper's arguments, except the running time with polytomies, whose paper's step goes through the
+    refuted worst case. Theorems 1 and 3 assume a binary rooted species tree. The
     heuristics of Section 3.2 are random and are formalized as relations that hold of every result
     some run can give; Theorem 3 holds for every set of bipartitions they can produce. Running times
     are counts of the operations that the paper charges, for the search over a given set X, with no
@@ -84,29 +86,30 @@ automation:
   methods:
     - method: "agent"
       models: ["claude-opus-5-5"]
-      framework: "Claude Code 2.1.335 (VS Code extension, Claude Agent SDK)"
-      tool_setup: "FIGURES"
+      framework: "Claude Code 2.1.337 (VS Code extension, Claude Agent SDK)"
+      tool_setup: "The formalize-math-paper skill (a local copy); Lean 4 and lake run locally by the agents; sub-agents for the review of the statements, the proofs of Algorithm 2 and Section 3.3 and of the heuristics (each in a git worktree of its own), the comparison of the proofs with the paper's arguments, the survey of the literature and of ASTRAL's source code, and the check of the report against the sources; Comparator and Palomar's local checks."
       cost:
-        wall_time: "FIGURES"
+        wall_time: "1.6 hours from the request to the commit that completes the report, unattended; 1.8 hours of sub-agent work, at most 3 sub-agents at once"
         spend_usd: "not tracked"
         hardware: "local machine for Lean; models via API"
       prompting_notes: "One prompt invoking the skill to formalize the paper while lean4-astral was being completed, followed by the maintainer's request to work through the night without questions; the decisions on the reading of the paper were taken by the agent and recorded."
   spend_usd: "not tracked"
-  notes: "The formalization, the audit of the paper and the packaging were made by AI agents following the formalize-math-paper skill, under the direction of The-Anh Vu-Le. Agents other than their writers reviewed the statements against the paper before the proofs, and compared the formal proofs with the paper's arguments afterwards. Details: docs/AstralII/CREDITS.md."
+  notes: "The formalization, the audit of the paper and the packaging were made by AI agents following the formalize-math-paper skill, under the direction of The-Anh Vu-Le. Agents other than their writers reviewed the statements against the paper before the proofs, compared the formal proofs with the paper's arguments afterwards, and checked the audit report against the paper and the sources. Details: docs/AstralII/CREDITS.md."
 
 fidelity:
   divergences: >-
     Statements (docs/AstralII/REPORT.md, Sections 3 and 4): Theorems 1 and 3 assume a binary rooted
-    species tree (E2): ASTRAL returns binary trees only, so a species tree whose unrooted tree is not
-    binary is never returned; the rooted hypothesis, inherited from lean4-astral's Theorem 2, also
-    leaves out rooted species trees whose root has three children. Theorem 2 and the running times of
-    the abstract assume at least one gene tree. The description of Eq. (1) (E1), the claim that
-    Algorithm 2 computes the similarity (E3), and the worst case with polytomies (E5) are refuted, and
-    what holds is proved. Proofs: every proof follows the paper's argument except the running time
-    with polytomies, whose paper's step goes through the worst case that E5 refutes: it is proved by
-    counting triples of taxa (Section 7). Two route differences are uses of results that the paper
-    leaves implicit: ASTRAL-I's bounds on the steps that ASTRAL-II keeps (Theorem 2), and that the
-    heuristics add bipartitions of the taxa (Theorem 3).
+    species tree (E2): ASTRAL returns binary trees only, so a species tree whose unrooted tree is
+    not binary is never returned; the rooted hypothesis, inherited from lean4-astral's Theorem 2,
+    also leaves out rooted species trees whose root has three children. Theorem 2 and the running
+    times of the abstract count the search over a given set X, as the paper's argument does, for at
+    least one gene tree. The description of Eq. (1) (E1), the claim that Algorithm 2 computes the
+    similarity (E3), and the worst case with polytomies (E5) are refuted, and what holds is proved.
+    Proofs: every proof follows the paper's argument except the running time with polytomies, whose
+    paper's step goes through the worst case that E5 refutes: it is proved by counting triples of
+    taxa (Section 7). The route differences are uses of results that the paper leaves implicit:
+    ASTRAL-I's bounds on the steps that ASTRAL-II keeps (Theorem 2), and that the heuristics add
+    bipartitions of the taxa (Theorem 3).
     Readings (Section 6): trees are split families and hierarchies; gene trees a list; Algorithm 1
     traverses a rooted binary gene tree, any rooting of the unrooted gene tree; the set X may depend
     on the sample and on other randomness; the heuristics are relations (any tie-breaking, any
@@ -120,7 +123,8 @@ review:
   reviewers:
     - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-05, before the proofs: every statement against the paper"
     - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-05: the formal proofs against the paper's arguments"
-  notes: "No human has reviewed the formalization. AI agents reviewed every statement against the paper before the proofs were written, and compared the formal proofs with the paper's arguments; the Challenge is compared to the Solution by Comparator."
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-06: the audit report's findings and its account of the literature against the paper and the sources"
+  notes: "No human has reviewed the formalization. AI agents reviewed every statement against the paper before the proofs were written, compared the formal proofs with the paper's arguments, and checked the audit report against the paper and the sources; the Challenge is compared to the Solution by Comparator."
 
 alignment:
   namespace: "AstralIIChallenge"
