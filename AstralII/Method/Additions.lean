@@ -111,19 +111,132 @@ def IsSearchSpace {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (S : X → X �
   defaultBipartitions 𝒯 ⊆ 𝒳 ∧
     ∀ b ∈ 𝒳, b ∉ defaultBipartitions 𝒯 → ∃ T, AddedTree 𝒯 S T ∧ ∃ A ∈ T, b = bipartition A
 
+omit [DecidableEq X] in
+/-- A family of at least four sets of taxa needs at least two taxa. -/
+theorem two_le_card_of_four_le_card {P : Finset (Finset X)} (hP : 4 ≤ #P) :
+    2 ≤ Fintype.card X := by
+  have h := card_le_univ P
+  rw [Fintype.card_finset] at h
+  by_contra hlt
+  have : 2 ^ Fintype.card X ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
+  omega
+
+/-- A greedy consensus of unrooted gene trees on at least two taxa is an unrooted tree. -/
+theorem IsGreedyConsensus.isUnrootedTree {k : ℕ} {𝒯 : Fin k → Finset (Finset X)}
+    (h𝒯 : ∀ i, IsUnrootedTree (𝒯 i)) (hn : 2 ≤ Fintype.card X) {t : ℝ} {b : Bool}
+    {gc : Finset (Finset X)} (h : IsGreedyConsensus 𝒯 t b gc) : IsUnrootedTree gc := by
+  obtain ⟨L, hL, hgc⟩ := h
+  cases b with
+  | false =>
+    simp only [Bool.false_eq_true, ↓reduceIte] at hgc
+    rw [hgc]
+    exact (greedy h𝒯 hn hL).1
+  | true =>
+    simp only [↓reduceIte] at hgc
+    exact hgc.1.isUnrootedTree
+
+/-- A greedy consensus with its polytomies resolved is a binary tree. -/
+theorem IsGreedyConsensus.isBinaryTree {k : ℕ} {𝒯 : Fin k → Finset (Finset X)} {t : ℝ}
+    {gc : Finset (Finset X)} (h : IsGreedyConsensus 𝒯 t true gc) : IsBinaryTree gc := by
+  obtain ⟨L, -, hgc⟩ := h
+  simp only [↓reduceIte] at hgc
+  exact hgc.1
+
+/-- A sample of a multifurcation is nonempty. -/
+theorem IsSample.nonempty {T P : Finset (Finset X)} (hP : P ∈ multifurcations T) {L₀ : Finset X}
+    (hL₀ : IsSample P L₀) : L₀.Nonempty := by
+  obtain ⟨B, hB⟩ : P.Nonempty := card_pos.1 (by have := (mem_multifurcations.1 hP).2; omega)
+  obtain ⟨x, hx⟩ := card_pos.1 (by rw [hL₀ B hB]; norm_num : 0 < #(B ∩ L₀))
+  exact ⟨x, (mem_inter.1 hx).2⟩
+
+/-- A multifurcation of a tree is one of its nodes. -/
+theorem mem_vertices_of_mem_multifurcations {T P : Finset (Finset X)}
+    (hP : P ∈ multifurcations T) : P ∈ vertices T :=
+  mem_filter.2 ⟨mem_univ _, (mem_multifurcations.1 hP).1⟩
+
+/-- The tree that an unrooted tree induces on a nonempty set of its taxa is an unrooted tree. -/
+theorem isUnrootedTree_restrictSplits {T : Finset (Finset X)} (hT : IsUnrootedTree T)
+    {L₀ : Finset X} (hL₀ : L₀.Nonempty) : IsUnrootedTree (restrictSplits L₀ T) := by
+  obtain ⟨H, hH, rfl⟩ := hT
+  exact ⟨_, hH.restrict L₀ hL₀, unroot_restrictClusters H L₀⟩
+
+/-- The blocks of a node of an unrooted tree are groups that partition the taxa. -/
+theorem isGroups_of_mem_vertices {T P : Finset (Finset X)} (hT : IsUnrootedTree T)
+    (hP : P ∈ vertices T) : IsGroups P := by
+  have hV : IsVertexPartition T P := (mem_filter.1 hP).2
+  exact ⟨fun B hB => hT.nonempty_of_mem (hV.mem B hB), hV.pairwiseDisjoint, hV.cover⟩
+
+/-- A list that starts with `x` is `x` followed by its tail. -/
+theorem cons_tail_eq_of_head? {Y : Type*} {x : Y} {O : List Y} (h : O.head? = some x) :
+    x :: O.tail = O := by
+  cases O with
+  | nil => simp at h
+  | cons y ys =>
+    simp only [List.head?_cons, Option.some.injEq] at h
+    simp [h]
+
 /-- **The heuristics build trees** (`additions`, Section 3.2). For unrooted gene trees on a nonempty
 set of taxa, every tree whose bipartitions ASTRAL-II adds to `X` is an unrooted tree on the taxa.
 (With no taxa there is no unrooted tree.) -/
 theorem addedTree_isUnrootedTree [Nonempty X] {k : ℕ} {𝒯 : Fin k → Finset (Finset X)}
     (h𝒯 : ∀ i, IsUnrootedTree (𝒯 i)) {S : X → X → ℝ} {T : Finset (Finset X)}
     (hT : AddedTree 𝒯 S T) : IsUnrootedTree T := by
-  sorry
+  cases hT with
+  | similarity hH => exact ⟨_, (upgma_singletons S hH).1, rfl⟩
+  | greedy h =>
+    have hgcU : ∀ {t : ℝ} {gc P : Finset (Finset X)}, IsGreedyConsensus 𝒯 t false gc →
+        P ∈ multifurcations gc → IsUnrootedTree gc := fun hgc hP =>
+      hgc.isUnrootedTree h𝒯 (two_le_card_of_four_le_card (mem_multifurcations.1 hP).2)
+    cases h with
+    | @upgma t gc P H ht hgc hP hH =>
+      have hG := isGroups_of_mem_vertices (hgcU hgc hP) (mem_vertices_of_mem_multifurcations hP)
+      exact ⟨_, (upgma S hG hH).1, rfl⟩
+    | @greedySample t gc P L₀ r ht hgc hP hL₀ hr =>
+      exact (resolveNode_isResolutionOf (hgcU hgc hP) (mem_vertices_of_mem_multifurcations hP)
+        hL₀ hr.isBinaryTree.isUnrootedTree).1
+    | @upgmaSample t gc P L₀ H ht hgc hP hL₀ hH =>
+      have : Nonempty L₀ := (hL₀.nonempty hP).to_subtype
+      exact (resolveNode_isResolutionOf (hgcU hgc hP) (mem_vertices_of_mem_multifurcations hP)
+        hL₀ ⟨_, (upgma_singletons _ hH).1, rfl⟩).1
+    | @pectinate t gc P L₀ x O ht hgc hP hL₀ hlt hO =>
+      obtain ⟨hnd, hcov, hhead, -⟩ := hO
+      have hO' := cons_tail_eq_of_head? hhead
+      have hbin := pectinate_isBinaryTree (x := x) (xs := O.tail) (by rw [hO']; exact hnd)
+        fun y => by
+          rw [hO']
+          exact List.mem_toFinset.1 (hcov.symm ▸ mem_univ y)
+      exact (resolveNode_isResolutionOf (hgcU hgc hP) (mem_vertices_of_mem_multifurcations hP)
+        hL₀ hbin.isUnrootedTree).1
+  | @genePolytomy i rgc P L₀ hrgc hP hL₀ =>
+    exact (resolveNode_isResolutionOf (h𝒯 i) (mem_vertices_of_mem_multifurcations hP) hL₀
+      (isUnrootedTree_restrictSplits hrgc.isBinaryTree.isUnrootedTree (hL₀.nonempty hP))).1
 
 /-- The bipartitions that ASTRAL-II searches are bipartitions: those of the unrooted gene trees and
 those of the trees that its heuristics add. -/
 theorem isBipartition_of_isSearchSpace {k : ℕ} {𝒯 : Fin k → Finset (Finset X)}
     (h𝒯 : ∀ i, IsUnrootedTree (𝒯 i)) {S : X → X → ℝ} {𝒳 : Finset (Finset (Finset X))}
     (h𝒳 : IsSearchSpace 𝒯 S 𝒳) : ∀ b ∈ 𝒳, IsBipartition b := by
-  sorry
+  intro b hb
+  by_cases hdef : b ∈ defaultBipartitions 𝒯
+  · obtain ⟨A, hA, rfl⟩ := mem_image.1 hdef
+    obtain ⟨i, -, hi⟩ := mem_biUnion.1 hA
+    exact ⟨A, (h𝒯 i).nonempty_of_mem hi, (h𝒯 i).nonempty_of_mem ((h𝒯 i).compl_mem hi), rfl⟩
+  obtain ⟨T, hT, A, hA, rfl⟩ := h𝒳.2 b hb hdef
+  rcases isEmpty_or_nonempty X with hX | hX
+  · exfalso
+    have hcard : Fintype.card X = 0 := Fintype.card_eq_zero
+    have hmf : ∀ {T' P : Finset (Finset X)}, P ∈ multifurcations T' → False := fun hP => by
+      have := two_le_card_of_four_le_card (mem_multifurcations.1 hP).2
+      omega
+    cases hT with
+    | similarity hH =>
+      have hu : ∀ B : Finset X, B = univ := fun B => eq_univ_iff_forall.2 fun x => isEmptyElim x
+      rcases mem_unroot.1 hA with ⟨-, h⟩ | ⟨-, h⟩
+      · exact h (hu _)
+      · exact h (hu _)
+    | greedy h => cases h <;> exact hmf ‹_›
+    | genePolytomy _ hP _ => exact hmf hP
+  · have hU := addedTree_isUnrootedTree h𝒯 hT
+    exact ⟨A, hU.nonempty_of_mem hA, hU.nonempty_of_mem (hU.compl_mem hA), rfl⟩
 
 end AstralII
