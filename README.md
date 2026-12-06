@@ -35,23 +35,23 @@ collection rooted at [lean4-phylogenetics](https://github.com/formal-phylogeneti
 ## Main results
 
 The theorems marked ✓ are compared with their statements in the Challenge
-(`palomar/AstralII/Challenge.lean`).
+([`palomar/AstralII/Challenge.lean`](palomar/AstralII/Challenge.lean)).
 
 | Paper | Lean | Statement |
 | --- | --- | --- |
-| Theorem 1 ✓ | `AstralII.theorem1` | Under the multispecies coalescent on a binary species tree, ASTRAL with any sets of bipartitions `X ⊇ X₀` (those of the gene trees) returns the unrooted species tree with probability tending to 1. |
-| Algorithm 1 ✓ | `AstralII.alg1`, `AstralII.alg1_sum`, `AstralII.alg1_sum_weight` | WEIGHT, a post-order traversal with a stack, computes each gene tree's term of Eq. (2), however the gene tree is rooted; summed over the gene trees, `w` of Eq. (2), the weight of the tripartition. |
-| Theorem 2 ✓ | `AstralII.theorem2` | ASTRAL-II takes at most `24 n k \|X\|²` operations, for `k ≥ 1` gene trees on `n` taxa. |
-| Section 1 | `AstralII.intro_factor` | ASTRAL-I's weights cost `n(n - 2)` per tripartition and gene tree, ASTRAL-II's `2n - 1`. |
-| Section 3.3 ✓ | `AstralII.poly_intact` | For gene trees with polytomies, Eq. (3) at their nodes gives the weights of the tripartitions. |
-| Section 3.3 | `AstralII.poly_time`, `AstralII.poly_worst_strict` | With polytomies, at most `24 n³ k \|X\|²` operations; the star tree is the only worst case. |
-| Theorem 3 ✓ | `AstralII.theorem3` | ASTRAL-II is statistically consistent, whatever bipartitions its heuristics add. |
-| Section 3.2.1 | `AstralII.alg2`, `AstralII.alg2_counterexample` | What Algorithm 2 computes, and a gene tree on which it gives a similarity of `0` for a pair whose similarity is `1`. |
+| Theorem 1 ✓ | [`AstralII.theorem1`](AstralII/Background/Theorem1.lean#L57) | Under the multispecies coalescent on a binary species tree, ASTRAL with any sets of bipartitions `X ⊇ X₀` (those of the gene trees) returns the unrooted species tree with probability tending to 1. |
+| Algorithm 1 ✓ | [`AstralII.alg1`](AstralII/Method/Weight.lean#L290), [`AstralII.alg1_sum`](AstralII/Method/Weight.lean#L368), [`AstralII.alg1_sum_weight`](AstralII/Method/Weight.lean#L376) | WEIGHT, a post-order traversal with a stack, computes each gene tree's term of Eq. (2), however the gene tree is rooted; summed over the gene trees, `w` of Eq. (2), the weight of the tripartition. |
+| Theorem 2 ✓ | [`AstralII.theorem2`](AstralII/Method/RunningTime.lean#L97) | ASTRAL-II takes at most `24 n k \|X\|²` operations, for `k ≥ 1` gene trees on `n` taxa. |
+| Section 1 | [`AstralII.intro_factor`](AstralII/Method/RunningTime.lean#L135) | ASTRAL-I's weights cost `n(n - 2)` per tripartition and gene tree, ASTRAL-II's `2n - 1`. |
+| Section 3.3 ✓ | [`AstralII.poly_intact`](AstralII/Method/Polytomies.lean#L506) | For gene trees with polytomies, Eq. (3) at their nodes gives the weights of the tripartitions. |
+| Section 3.3 | [`AstralII.poly_time`](AstralII/Method/Polytomies.lean#L728), [`AstralII.poly_worst_strict`](AstralII/Method/Polytomies.lean#L811) | With polytomies, at most `24 n³ k \|X\|²` operations; the star tree is the only worst case. |
+| Theorem 3 ✓ | [`AstralII.theorem3`](AstralII/Method/Consistency.lean#L57) | ASTRAL-II is statistically consistent, whatever bipartitions its heuristics add. |
+| Section 3.2.1 | [`AstralII.alg2`](AstralII/Method/Similarity.lean#L387), [`AstralII.alg2_counterexample`](AstralII/Method/Similarity.lean#L462) | What Algorithm 2 computes, and a gene tree on which it gives a similarity of `0` for a pair whose similarity is `1`. |
 
-The Challenge also compares `AstralIIChallenge.exists_isMSCSample` (independent gene trees under the
-multispecies coalescent exist), `AstralIIChallenge.weight_example` (Algorithm 1 on the tree
+The Challenge also compares [`AstralIIChallenge.exists_isMSCSample`](palomar/AstralII/Challenge.lean#L623) (independent gene trees under the
+multispecies coalescent exist), [`AstralIIChallenge.weight_example`](palomar/AstralII/Challenge.lean#L631) (Algorithm 1 on the tree
 `((a,b),(c,d))` and the tripartition `({a,b}|{c}|{d})` gives `1`) and
-`AstralIIChallenge.pectinate_example` (the example of Table S3), which tie the Challenge's definitions
+[`AstralIIChallenge.pectinate_example`](palomar/AstralII/Challenge.lean#L637) (the example of Table S3), which tie the Challenge's definitions
 to known values.
 
 ## What the audit found
@@ -74,7 +74,7 @@ E5 refutes; the route check records two uses of results that the paper leaves im
 - `lake build` succeeds with no `sorry` outside the Challenge's statements, no `axiom` and no
   `native_decide`.
 - [`scripts/Audit.lean`](scripts/Audit.lean) checks that every declaration of the library depends only
-  on `propext`, `Classical.choice` and `Quot.sound`, and lists the results of ASTRAL-I that each result
+  on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound), and lists the results of ASTRAL-I that each result
   uses.
 - [`scripts/route_check.py`](scripts/route_check.py) checks that each proof uses the results that the
   paper's proof cites ([`docs/AstralII/paper_routes.tsv`](docs/AstralII/paper_routes.tsv), written
@@ -95,9 +95,9 @@ E5 refutes; the route check records two uses of results that the paper leaves im
 
 ## Palomar
 
-`palomar/AstralII/` holds the submission: `Challenge.lean` (the statements, in Mathlib's vocabulary,
-with the definitions copied from `AstralII/Defs.lean`), `Solution.lean` (their proofs, from the
-library, through `AstralII/Bridge.lean`) and `comparator.json`. To compare them:
+[`palomar/AstralII/`](palomar/AstralII) holds the submission: [`Challenge.lean`](palomar/AstralII/Challenge.lean) (the statements, in Mathlib's vocabulary,
+with the definitions copied from [`AstralII/Defs.lean`](AstralII/Defs.lean)), [`Solution.lean`](palomar/AstralII/Solution.lean) (their proofs, from the
+library, through [`AstralII/Bridge.lean`](AstralII/Bridge.lean)) and [`comparator.json`](palomar/AstralII/comparator.json). To compare them:
 
 ```sh
 lake env lake comparator --config=palomar/AstralII/comparator.json
@@ -121,12 +121,12 @@ build them first.
 
 | Path | Holds |
 | --- | --- |
-| `AstralII/Background/` | Section 2: the WQ score, tripartitions, Eqs. (1) and (2), the score from the nodes, the dynamic program, Theorem 1 |
-| `AstralII/Method/` | Section 3: Algorithm 1 and Theorem 2, the similarity and Algorithm 2, the heuristics and Algorithm 3, polytomies, Theorem 3 |
-| `AstralII/Trees.lean` | Facts about trees that the proofs use: rooted gene trees, the nodes of binary trees, the star tree |
-| `AstralII/External/` | The results of ASTRAL-I that the paper uses, proved from lean4-astral ([README](AstralII/External/Mirarab2014/README.md)) |
-| `AstralII/Defs.lean`, `AstralII/Bridge.lean` | The Challenge's definitions in Mathlib's vocabulary, and their agreement with the library's |
-| `palomar/AstralII/` | The Palomar submission |
+| [`AstralII/Background/`](AstralII/Background) | Section 2: the WQ score, tripartitions, Eqs. (1) and (2), the score from the nodes, the dynamic program, Theorem 1 |
+| [`AstralII/Method/`](AstralII/Method) | Section 3: Algorithm 1 and Theorem 2, the similarity and Algorithm 2, the heuristics and Algorithm 3, polytomies, Theorem 3 |
+| [`AstralII/Trees.lean`](AstralII/Trees.lean) | Facts about trees that the proofs use: rooted gene trees, the nodes of binary trees, the star tree |
+| [`AstralII/External/`](AstralII/External) | The results of ASTRAL-I that the paper uses, proved from lean4-astral ([README](AstralII/External/Mirarab2014/README.md)) |
+| [`AstralII/Defs.lean`](AstralII/Defs.lean), [`AstralII/Bridge.lean`](AstralII/Bridge.lean) | The Challenge's definitions in Mathlib's vocabulary, and their agreement with the library's |
+| [`palomar/AstralII/`](palomar/AstralII) | The Palomar submission |
 | [`docs/AstralII/`](docs/AstralII) | The audit report, the credits, the routes of the paper's proofs |
 | [`scripts/`](scripts) | The audit, the route check, the documentation checks |
 
