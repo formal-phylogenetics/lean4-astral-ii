@@ -88,12 +88,14 @@ def weight (g : GeneTree X) (A₁ A₂ A₃ : Finset X) : ℕ :=
 def subtreeCounts (A₁ A₂ A₃ : Finset X) (t : GeneTree X) : ℕ × ℕ × ℕ :=
   (t.leaves.countP (· ∈ A₁), t.leaves.countP (· ∈ A₂), t.leaves.countP (· ∈ A₃))
 
+omit [Fintype X] in
 /-- The counts of a leaf. -/
 theorem subtreeCounts_leaf (A₁ A₂ A₃ : Finset X) (x : X) :
     subtreeCounts A₁ A₂ A₃ (.leaf x) = leafCounts A₁ A₂ A₃ x := by
   simp only [subtreeCounts, leafCounts, GeneTree.leaves, List.countP_cons, List.countP_nil,
     zero_add, decide_eq_true_eq]
 
+omit [Fintype X] in
 /-- The counts of a node are the sums of those of its children. -/
 theorem subtreeCounts_node (A₁ A₂ A₃ : Finset X) (l r : GeneTree X) :
     subtreeCounts A₁ A₂ A₃ (.node l r) =
@@ -101,6 +103,7 @@ theorem subtreeCounts_node (A₁ A₂ A₃ : Finset X) (l r : GeneTree X) :
   simp only [subtreeCounts, addCounts, GeneTree.leaves, List.countP_append, Prod.mk.injEq]
   omega
 
+omit [Fintype X] in
 /-- **The counts of Algorithm 1** (`alg1:counts`, Section 3.1: "This algorithm, for each traversal
 node `u`, computes the number of taxa under `u` that are shared with each side of the tripartition
 being scored. This is done using a `O(1)` calculation that sums the same quantities already
@@ -195,6 +198,7 @@ theorem childClusters_union {H : Finset (Finset X)} (hne : ∀ A ∈ H, A.Nonemp
     · exact ⟨hB, hBu, between hB hC hBC rfl hBu⟩
     · exact ⟨hC, hCu, between hC hB hBC.symm (union_comm _ _) hCu⟩
 
+omit [Fintype X] in
 /-- The subtrees below an internal node have their taxa among the clusters of the gene tree. -/
 theorem leafSet_mem_clusters_of_mem_internalNodes {t : GeneTree X}
     {v : GeneTree X × GeneTree X} (hv : v ∈ t.internalNodes) :
@@ -209,6 +213,7 @@ theorem leafSet_mem_clusters_of_mem_internalNodes {t : GeneTree X}
     · exact ⟨Or.inr (Or.inr (ihr hv).1), Or.inr (Or.inr (ihr hv).2)⟩
     · exact ⟨Or.inr (Or.inl l.leafSet_mem_clusters), Or.inr (Or.inr r.leafSet_mem_clusters)⟩
 
+omit [Fintype X] in
 /-- The clusters of the internal nodes of a gene tree with distinct leaf labels are its clusters with
 at least two taxa. -/
 theorem mem_map_internalNodes {t : GeneTree X} (hnd : t.leaves.Nodup) {K : Finset X} :
@@ -241,6 +246,7 @@ theorem mem_map_internalNodes {t : GeneTree X} (hnd : t.leaves.Nodup) {K : Finse
       · exact Or.inl (Or.inl ⟨h, h'⟩)
       · exact Or.inl (Or.inr ⟨h, h'⟩)
 
+omit [Fintype X] in
 /-- In a gene tree with distinct leaf labels, distinct internal nodes have distinct clusters. -/
 theorem nodup_map_internalNodes {t : GeneTree X} (hnd : t.leaves.Nodup) :
     (t.internalNodes.map fun v => v.1.leafSet ∪ v.2.leafSet).Nodup := by
@@ -369,6 +375,7 @@ theorem alg1_sum {k : ℕ} (G : Fin k → GeneTree X) (hG : ∀ i, (G i).leaves.
   push_cast
   rfl
 
+omit [Fintype X] [DecidableEq X] in
 /-- **The traversal has `2n - 1` steps** (`alg1:time`, Section 3.1: "calculating `w` for each
 tripartition requires `O(nk)` running time"). A rooted binary gene tree with `n` leaves has `2n - 1`
 nodes, and the loop of Algorithm 1 does `O(1)` work at each. -/

@@ -278,6 +278,7 @@ theorem QI1_eq (C : Fin 3 → Fin 3 → ℕ) :
 /-- The matrix `C_ij = |A_i ∩ B_j|` of two tripartitions `T = A₁|A₂|A₃` and `T' = B₁|B₂|B₃`. -/
 def interMatrix (A B : Fin 3 → Finset X) : Fin 3 → Fin 3 → ℕ := fun i j => #(A i ∩ B j)
 
+omit [Fintype X] in
 /-- **Equation (1)** (`eq1`, Section 2). For `T = A₁|A₂|A₃` and `T' = B₁|B₂|B₃`,
 `QI(T, T') = ∑_{(a,b,c) ∈ G₃} F(C_{1a}, C_{2b}, C_{3c})` with `C_ij = |A_i ∩ B_j|`: the six terms of
 ASTRAL-I's supplement. -/
@@ -330,6 +331,7 @@ theorem eq1_not_shared :
 def w2 {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (A₁ A₂ A₃ : Finset X) : ℕ :=
   ∑ i, ∑ P ∈ vertices (𝒯 i), qiNode A₁ A₂ A₃ P
 
+omit [Fintype X] in
 /-- At a node with three parts, the sum over the numberings of its parts is Eq. (1), whatever the
 numbering. -/
 theorem qiNode_eq_QI1 (A₁ A₂ A₃ : Finset X) {B₁ B₂ B₃ : Finset X} (h₁₂ : B₁ ≠ B₂) (h₁₃ : B₁ ≠ B₃)

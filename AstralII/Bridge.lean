@@ -204,8 +204,10 @@ theorem recursionOperations_eq (𝒞 : Finset (Finset X)) :
 
 theorem F_eq : F = Astral.F := rfl
 
+omit [Fintype X] in
 theorem orderings_eq (P : Finset (Finset X)) : orderings P = Astral.orderings P := rfl
 
+omit [Fintype X] in
 theorem qiNode_eq (A₁ A₂ A₃ : Finset X) (P : Finset (Finset X)) :
     qiNode A₁ A₂ A₃ P = Astral.qiNode A₁ A₂ A₃ P := rfl
 
@@ -245,10 +247,12 @@ theorem postOrder_toLib (t : GeneTree X) : AstralII.postOrder t.toLib = (postOrd
     simp only [GeneTree.toLib, AstralII.postOrder, postOrder, ihl, ihr, List.map_append,
       List.map_cons, List.map_nil]
 
+omit [Fintype X] in
 theorem weightStep_toLib (A₁ A₂ A₃ : Finset X) (st : ℕ × List (ℕ × ℕ × ℕ)) (u : GeneTree X) :
     AstralII.weightStep A₁ A₂ A₃ st u.toLib = weightStep A₁ A₂ A₃ st u := by
   cases u <;> rfl
 
+omit [Fintype X] in
 /-- Algorithm 1 of the Challenge is that of the library. -/
 theorem weight_eq (g : GeneTree X) (A₁ A₂ A₃ : Finset X) :
     weight g A₁ A₂ A₃ = AstralII.weight g.toLib A₁ A₂ A₃ := by
@@ -281,6 +285,7 @@ theorem isGreedyConsensus_iff {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (t 
   unfold IsGreedyConsensus AstralII.IsGreedyConsensus
   exact exists_congr fun L => and_congr_left fun _ => isGreedyOrder_iff 𝒯 t L
 
+omit [Fintype X] in
 theorem upgmaRun_iff (S : X → X → ℝ) (C H : Finset (Finset X)) :
     UpgmaRun S C H ↔ AstralII.UpgmaRun S C H := by
   constructor

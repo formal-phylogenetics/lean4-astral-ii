@@ -154,7 +154,7 @@ theorem choose_two_add (a b : ℕ) : (a + b).choose 2 = a.choose 2 + b.choose 2 
       Nat.choose_one_right]
     ring
 
-set_option linter.unusedSectionVars false in
+omit [Fintype X] in
 /-- **Each pair once** (`alg2:once`, Section 3.2.1: "This will process each pair of nodes in each of
 the input `k` genes exactly once"). In a rooted gene tree with distinct leaf labels, two distinct
 leaves are split by the children of exactly one internal node. -/
@@ -178,6 +178,7 @@ theorem alg2_time_induction (g : GeneTree X) :
       List.map_singleton, List.sum_singleton, GeneTree.leaves, List.length_append]
     exact (choose_two_add _ _).symm
 
+omit [Fintype X] in
 /-- **The number of updates** (`alg2:time`, Section 3.2.1: "This will process each pair of nodes in
 each of the input `k` genes exactly once and would therefore require `O(n²k)` computations"). In a
 rooted gene tree with `m` distinct leaves, each pair of leaves is split by the children of exactly
@@ -226,7 +227,7 @@ theorem alg2_time {g : GeneTree X} (hnd : g.leaves.Nodup) :
       refine sum_eq_zero fun v hv => ?_
       obtain ⟨-, -, hd, -, -⟩ := hparts v (List.mem_toFinset.1 hv)
       have : ¬ (l ∈ v.1.leafSet ∧ l ∈ v.2.leafSet) := fun h => disjoint_left.1 hd h.1 h.2
-      simp only [f, if_neg this, add_zero]
+      simp only [f, this, ite_false, add_zero]
     · have hone := alg2_once hnd (GeneTree.mem_leafSet.1 hl) (GeneTree.mem_leafSet.1 hr) hlr
       have hsum : ∀ v ∈ V, f v l r + f v r l = if SplitAt v.1 v.2 l r then 1 else 0 := by
         intro v hv

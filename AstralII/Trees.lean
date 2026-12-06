@@ -29,6 +29,7 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 
 /-! ### Rooted gene trees -/
 
+omit [Fintype X] in
 /-- Each leaf of a gene tree gives a singleton cluster. -/
 theorem GeneTree.singleton_mem_clusters {t : GeneTree X} {x : X} (hx : x ∈ t.leaves) :
     {x} ∈ t.clusters := by
@@ -44,6 +45,7 @@ theorem GeneTree.singleton_mem_clusters {t : GeneTree X} {x : X} (hx : x ∈ t.l
     · exact Or.inr (Or.inl (ihl hx))
     · exact Or.inr (Or.inr (ihr hx))
 
+omit [Fintype X] in
 /-- The clusters of a gene tree are nonempty. -/
 theorem GeneTree.nonempty_of_mem_clusters {t : GeneTree X} {C : Finset X} (hC : C ∈ t.clusters) :
     C.Nonempty := by
@@ -60,6 +62,7 @@ theorem GeneTree.nonempty_of_mem_clusters {t : GeneTree X} {C : Finset X} (hC : 
     · exact ihl hC
     · exact ihr hC
 
+omit [Fintype X] in
 /-- With distinct leaf labels, the taxa below the two children of a node are disjoint. -/
 theorem GeneTree.disjoint_leafSet {l r : GeneTree X} (hnd : (GeneTree.node l r).leaves.Nodup) :
     Disjoint l.leafSet r.leafSet := by
@@ -67,6 +70,7 @@ theorem GeneTree.disjoint_leafSet {l r : GeneTree X} (hnd : (GeneTree.node l r).
   exact disjoint_left.2 fun x hxl hxr =>
     hnd.2.2 x (GeneTree.mem_leafSet.1 hxl) x (GeneTree.mem_leafSet.1 hxr) rfl
 
+omit [Fintype X] in
 /-- The clusters of a gene tree with distinct leaf labels are nested or disjoint. -/
 theorem GeneTree.laminar {t : GeneTree X} (hnd : t.leaves.Nodup) {C D : Finset X}
     (hC : C ∈ t.clusters) (hD : D ∈ t.clusters) : C ⊆ D ∨ D ⊆ C ∨ Disjoint C D := by
@@ -95,6 +99,7 @@ theorem GeneTree.laminar {t : GeneTree X} (hnd : t.leaves.Nodup) {C D : Finset X
           (GeneTree.subset_leafSet_of_mem_clusters hD)))
       · exact ihr hnd.2.1 hC hD
 
+omit [Fintype X] in
 /-- In a gene tree with distinct leaf labels, every cluster with at least two taxa is the union of
 two disjoint clusters, those of the children of its node. -/
 theorem GeneTree.exists_union {t : GeneTree X} (hnd : t.leaves.Nodup) {A : Finset X}

@@ -308,7 +308,7 @@ def QI3 {d : ℕ} (A₁ A₂ A₃ : Finset X) (M : Fin d → Finset X) : ℕ :=
       (fun t => t.1 ≠ t.2.1 ∧ t.1 ≠ t.2.2 ∧ t.2.1 ≠ t.2.2),
     F #(A₁ ∩ M t.1) #(A₂ ∩ M t.2.1) #(A₃ ∩ M t.2.2)
 
-set_option linter.unusedSectionVars false in
+omit [Fintype X] in
 /-- **Equation (3)** (`eq3`, Section 3.3). For a multipartition with distinct parts, Eq. (3) is the
 sum over the numberings of the parts of the node (`Astral.qiNode`); with three parts it is
 Eq. (1). -/
@@ -341,7 +341,7 @@ theorem eq3 {d : ℕ} (A₁ A₂ A₃ : Finset X) {M : Fin d → Finset X} (hM :
     simp [interMatrix]
     ring
 
-set_option linter.unusedSectionVars false in
+omit [Fintype X] in
 /-- **A node as a collection of `C(d, 3)` tripartitions** (`poly:collection`, Section 3.3: "for each
 degree `d` node in an input gene tree, we treat it as a collection of `C(d, 3)` tripartitions").
 Eq. (3) at a node is the sum, over its sets of three parts, of Eq. (1); there are `C(d, 3)` such
@@ -543,7 +543,7 @@ theorem supp_S14b {T : Finset (Finset X)} (hT : IsUnrootedTree T) (s : QuartetTr
     simp only [mem_insert, mem_singleton] at hD
     rcases hD with rfl | rfl | rfl <;> assumption
 
-set_option linter.unusedSectionVars false in
+omit [Fintype X] in
 /-- **An unresolved quartet is not counted** (`supp:S14b:unresolved`, Supplementary Fig. S14b:
 "`x₁x₂|y₁z₁` would be counted only if we choose taxa from four different partitions, and therefore
 will not be counted in our collection of `C(d, 3)` tripartitions"). If the four taxa of a quartet
@@ -597,7 +597,7 @@ theorem card_distinctTriples {α : Type*} [DecidableEq α] (s : Finset α) :
       rfl
   rw [sum_congr rfl hfib, sum_const, smul_eq_mul, mul_assoc]
 
-set_option linter.unusedSectionVars false in
+omit [Fintype X] in
 /-- The ordered triples of distinct parts of a node with `d` parts number `d(d - 1)(d - 2)`:
 Eq. (3) at a polytomy costs "time cubic in its degree". -/
 theorem card_orderings (P : Finset (Finset X)) : #(orderings P) = #P * (#P - 1) * (#P - 2) :=
@@ -778,14 +778,12 @@ theorem polyTreeOperations_starTree (hn : 3 ≤ Fintype.card X) :
   rw [polyTreeOperations, vertices_starTree hn, sum_singleton, card_orderings,
     card_image_of_injective _ singleton_injective, card_univ]
 
-set_option linter.unusedVariables false in
 /-- **The worst case** (`poly:worst`, Section 3.3: "the worst case is when all gene trees have a
 polytomy with `d = n/2`"). A gene tree with a node of degree `d` costs at least `d(d - 1)(d - 2)`
 per tripartition, of order `n³` for `d = n/2`. The star tree, an unrooted tree whose single polytomy
 has degree `n`, costs `n + n(n - 1)(n - 2)`, the bound of `poly_time`; by `poly_worst_strict`, every
 other gene tree costs less. -/
-theorem poly_worst {g : Finset (Finset X)} (hg : IsUnrootedTree g) {P : Finset (Finset X)}
-    (hP : P ∈ vertices g) (hn : 3 ≤ Fintype.card X) :
+theorem poly_worst {g P : Finset (Finset X)} (hP : P ∈ vertices g) (hn : 3 ≤ Fintype.card X) :
     #P * (#P - 1) * (#P - 2) ≤ ∑ Q ∈ vertices g, #(orderings Q) ∧
       IsUnrootedTree (starTree : Finset (Finset X)) ∧
       polyTreeOperations (starTree : Finset (Finset X)) =
