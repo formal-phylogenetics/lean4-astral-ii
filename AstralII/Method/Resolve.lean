@@ -68,7 +68,48 @@ the tree `r` will be compatible with the tree that includes `p`"). Every split o
 sample is the star tree, which every tree on the sample refines. -/
 theorem resolve_compatible {T P : Finset (Finset X)} (hP : P ∈ vertices T) {L₀ : Finset X}
     (hL₀ : IsSample P L₀) : ∀ A ∈ T, #(A ∩ L₀) ≤ 1 ∨ #(Aᶜ ∩ L₀) ≤ 1 := by
-  sorry
+  have hV : IsVertexPartition T P := (mem_filter.1 hP).2
+  intro A hA
+  rcases hV.edge_in_block A hA with ⟨B, hB, hAB⟩ | ⟨B, hB, hAB⟩
+  · exact Or.inl ((card_le_card (inter_subset_inter_right hAB)).trans (hL₀ B hB).le)
+  · exact Or.inr ((card_le_card (inter_subset_inter_right hAB)).trans (hL₀ B hB).le)
+
+/-- Two blocks of a vertex partition that share a taxon are equal. -/
+theorem eq_of_mem_block {T P : Finset (Finset X)} (hP : IsVertexPartition T P)
+    {B B' : Finset X} (hB : B ∈ P) (hB' : B' ∈ P) {z : X} (hz : z ∈ B) (hz' : z ∈ B') :
+    B = B' := by
+  by_contra h
+  exact disjoint_left.1 (hP.pairwiseDisjoint B hB B' hB' h) hz hz'
+
+/-- Lifting a side of a tree on a sample of the node `P` takes its preimage under the map `f` that
+sends each taxon to the sampled taxon of its block: `f` fixes the sample and is constant on each
+block. -/
+theorem exists_liftSide_eq_filter {T P : Finset (Finset X)} (hP : IsVertexPartition T P)
+    {L₀ : Finset X} (hL₀ : IsSample P L₀) :
+    ∃ f : X → L₀, (∀ y : L₀, f y = y) ∧ (∀ B ∈ P, ∀ z ∈ B, ∀ z' ∈ B, f z = f z') ∧
+      ∀ S : Finset L₀, liftSide P S = univ.filter fun z => f z ∈ S := by
+  have hex : ∀ z : X, ∃ y : L₀, ∃ B ∈ P, z ∈ B ∧ (y : X) ∈ B := by
+    intro z
+    obtain ⟨B, hB, hzB⟩ := hP.exists_mem_block z
+    obtain ⟨y, hy⟩ := card_eq_one.1 (hL₀ B hB)
+    have hyB : y ∈ B ∩ L₀ := hy ▸ mem_singleton_self y
+    exact ⟨⟨y, (mem_inter.1 hyB).2⟩, B, hB, hzB, (mem_inter.1 hyB).1⟩
+  choose f B hB hzB hfB using hex
+  have huniq : ∀ C ∈ P, ∀ y y' : L₀, (y : X) ∈ C → (y' : X) ∈ C → y = y' := fun C hC y y' hy hy' =>
+    Subtype.ext (card_le_one.1 (hL₀ C hC).le _ (mem_inter.2 ⟨hy, y.2⟩) _ (mem_inter.2 ⟨hy', y'.2⟩))
+  have hblock : ∀ C ∈ P, ∀ z ∈ C, (f z : X) ∈ C := by
+    intro C hC z hz
+    rw [eq_of_mem_block hP hC (hB z) hz (hzB z)]
+    exact hfB z
+  refine ⟨f, fun y => huniq (B y) (hB y) _ _ (hfB y) (hzB y),
+    fun C hC z hz z' hz' => huniq C hC _ _ (hblock C hC z hz) (hblock C hC z' hz'), fun S => ?_⟩
+  ext z
+  simp only [liftSide, mem_sup, mem_filter, id, mem_univ, true_and]
+  constructor
+  · rintro ⟨C, ⟨hC, x, hxS, hxC⟩, hzC⟩
+    rw [huniq C hC _ _ (hblock C hC z hzC) hxC]
+    exact hxS
+  · exact fun h => ⟨B z, ⟨hB z, f z, h, hfB z⟩, hzB z⟩
 
 /-- **Resolving a polytomy** (`resolve`, Table S3: "Every bipartition in `r` defines a further
 resolution of `p`. This function resolves `p` according to `r`"). For a node `P` of an unrooted tree
@@ -77,7 +118,85 @@ that contains `T`: a resolution of `T`. -/
 theorem resolveNode_isResolutionOf {T P : Finset (Finset X)} (hT : IsUnrootedTree T) (hP : P ∈ vertices T)
     {L₀ : Finset X} (hL₀ : IsSample P L₀) {r : Finset (Finset L₀)} (hr : IsUnrootedTree r) :
     IsResolutionOf (resolveNode T P r) T := by
-  sorry
+  have hV : IsVertexPartition T P := (mem_filter.1 hP).2
+  refine ⟨?_, subset_union_left⟩
+  obtain ⟨f, hfid, hfB, hlift⟩ := exists_liftSide_eq_filter hV hL₀
+  have hX : 2 ≤ Fintype.card X := by
+    obtain ⟨B, hB⟩ : P.Nonempty := card_pos.1 (by have := hV.three_le; omega)
+    exact hT.two_le_card_of_mem (hV.mem B hB)
+  have hSF := hT.isSplitFamily hX
+  rw [isUnrootedTree_iff hX]
+  have hLc : ∀ S : Finset L₀,
+      (univ.filter fun z => f z ∈ S)ᶜ = univ.filter fun z => f z ∈ Sᶜ := by
+    intro S
+    ext z
+    simp
+  have hLne : ∀ S : Finset L₀, S.Nonempty → (univ.filter fun z => f z ∈ S).Nonempty := by
+    rintro S ⟨y, hy⟩
+    exact ⟨y, by simp [hfid, hy]⟩
+  have hcompT : ∀ A ∈ T, ∀ S : Finset L₀, A ⊆ (univ.filter fun z => f z ∈ S) ∨
+      (univ.filter fun z => f z ∈ S) ⊆ A ∨ Disjoint A (univ.filter fun z => f z ∈ S) ∨
+      A ∪ (univ.filter fun z => f z ∈ S) = univ := by
+    intro A hA S
+    have hblk : ∀ B ∈ P, B ⊆ (univ.filter fun z => f z ∈ S) ∨
+        Disjoint B (univ.filter fun z => f z ∈ S) := by
+      intro B hB
+      obtain ⟨b, hb⟩ := hSF.nonempty B (hV.mem B hB)
+      by_cases hbS : f b ∈ S
+      · left
+        intro z hz
+        simp [hfB B hB z hz b hb, hbS]
+      · right
+        rw [disjoint_left]
+        intro z hz hzD
+        simp only [mem_filter, mem_univ, true_and, hfB B hB z hz b hb] at hzD
+        exact hbS hzD
+    rcases hV.edge_in_block A hA with ⟨B, hB, hAB⟩ | ⟨B, hB, hAB⟩ <;> rcases hblk B hB with h | h
+    · exact Or.inl (hAB.trans h)
+    · exact Or.inr (Or.inr (Or.inl (disjoint_of_subset_left hAB h)))
+    · refine Or.inr (Or.inr (Or.inr (eq_univ_iff_forall.2 fun z => ?_)))
+      by_cases hz : z ∈ A
+      · exact mem_union_left _ hz
+      · exact mem_union_right _ (h (hAB (mem_compl.2 hz)))
+    · refine Or.inr (Or.inl fun z hz => ?_)
+      by_contra hzA
+      exact disjoint_left.1 h (hAB (mem_compl.2 hzA)) hz
+  have hmem : ∀ {A}, A ∈ resolveNode T P r →
+      A ∈ T ∨ ∃ S ∈ r, A = univ.filter fun z => f z ∈ S := by
+    intro A hA
+    rcases mem_union.1 hA with h | h
+    · exact Or.inl h
+    · obtain ⟨S, hS, rfl⟩ := mem_image.1 h
+      exact Or.inr ⟨S, hS, hlift S⟩
+  have hmemL : ∀ S ∈ r, (univ.filter fun z => f z ∈ S) ∈ resolveNode T P r := fun S hS =>
+    mem_union_right _ (mem_image.2 ⟨S, hS, hlift S⟩)
+  refine ⟨fun A hA => ?_, fun A hA => ?_, fun A hA => ?_,
+    fun x => mem_union_left _ (hSF.singleton_mem x), fun A hA B hB => ?_⟩
+  · rcases hmem hA with h | ⟨S, hS, rfl⟩
+    · exact hSF.nonempty A h
+    · exact hLne S (hr.nonempty_of_mem hS)
+  · rcases hmem hA with h | ⟨S, hS, rfl⟩
+    · exact hSF.compl_nonempty A h
+    · rw [hLc]
+      exact hLne _ (hr.nonempty_of_mem (hr.compl_mem hS))
+  · rcases hmem hA with h | ⟨S, hS, rfl⟩
+    · exact mem_union_left _ (hSF.compl_mem A h)
+    · rw [hLc]
+      exact hmemL _ (hr.compl_mem hS)
+  · rcases hmem hA with h | ⟨S, hS, rfl⟩ <;> rcases hmem hB with h' | ⟨S', hS', rfl⟩
+    · exact hSF.compatible A h B h'
+    · exact hcompT A h S'
+    · exact compatible_symm (hcompT B h' S)
+    · rcases hr.compatible hS hS' with h | h | h | h
+      · exact Or.inl fun z hz => by simp only [mem_filter, mem_univ, true_and] at hz ⊢; exact h hz
+      · exact Or.inr (Or.inl fun z hz => by
+          simp only [mem_filter, mem_univ, true_and] at hz ⊢; exact h hz)
+      · refine Or.inr (Or.inr (Or.inl (disjoint_left.2 fun z hz hz' => ?_)))
+        simp only [mem_filter, mem_univ, true_and] at hz hz'
+        exact disjoint_left.1 h hz hz'
+      · refine Or.inr (Or.inr (Or.inr (eq_univ_iff_forall.2 fun z => ?_)))
+        have := h ▸ mem_univ (f z)
+        simpa using this
 
 /-- `pectinate(O)` for the list `O = x :: xs`: the rooted tree `(x, (x₁, (x₂, …)))`. -/
 def pectinate {Y : Type*} (x : Y) : List Y → GeneTree Y
@@ -91,10 +210,20 @@ theorem pectinate_example {Y : Type*} (a b c d e : Y) :
       .node (.leaf a) (.node (.leaf d) (.node (.leaf e) (.node (.leaf c) (.leaf b)))) :=
   rfl
 
+/-- The leaves of the pectinate tree of `x :: xs` are, from left to right, `x :: xs`. -/
+theorem leaves_pectinate {Y : Type*} (x : Y) (xs : List Y) : (pectinate x xs).leaves = x :: xs := by
+  induction xs generalizing x with
+  | nil => rfl
+  | cons y ys ih => simp [pectinate, GeneTree.leaves, ih]
+
 /-- The pectinate tree of a list of all the taxa, each once, is a binary unrooted tree. -/
 theorem pectinate_isBinaryTree {x : X} {xs : List X} (hnd : (x :: xs).Nodup)
     (hcov : ∀ y, y ∈ x :: xs) : IsBinaryTree (unroot (pectinate x xs).clusters) := by
-  sorry
+  refine isBinaryTree_iff.2 ⟨_, GeneTree.isBinaryHierarchy_clusters ?_ ?_, rfl⟩
+  · rw [leaves_pectinate]
+    exact hnd
+  · rw [GeneTree.leafSet, leaves_pectinate]
+    exact eq_univ_iff_forall.2 fun y => List.mem_toFinset.2 (hcov y)
 
 /-- `sortBy(S, x, sample)`: the list `O` starts with `x` and lists the other taxa of the sample, each
 once, by decreasing similarity to `x`. -/
