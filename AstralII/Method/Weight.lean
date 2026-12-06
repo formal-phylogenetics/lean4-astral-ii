@@ -22,7 +22,8 @@ tripartition requires `O(nk)` running time".
   on top of the stack (`alg1:counts`).
 * `alg1`: for a gene tree whose leaves are the taxa, each once, WEIGHT is `∑_{T' ∈ N(g)} QI(T, T')`,
   the gene tree's term of Eq. (2) (`alg1`).
-* `alg1_sum`: summed over binary gene trees, WEIGHT gives the weight `w` of Eq. (2) (`alg1:w`).
+* `alg1_sum`, `alg1_sum_weight`: summed over the gene trees, WEIGHT gives `w` of Eq. (2) (`alg1:w`),
+  the weight of the tripartition.
 * `length_postOrder`: a gene tree on `n` taxa has `2n - 1` nodes, each one step of the traversal
   (`alg1:time`).
 
@@ -282,7 +283,10 @@ theorem nodup_map_internalNodes {t : GeneTree X} (hnd : t.leaves.Nodup) :
 
 /-- **Algorithm 1 computes the gene tree's term of Eq. (2)** (`alg1`, Section 3.1). For a rooted
 gene tree `g` whose leaves are the taxa, each once, WEIGHT(g, X|Y|Z) is
-`∑_{T' ∈ N(g)} QI(X|Y|Z, T')` over the nodes of the unrooted gene tree, however it is rooted. -/
+`∑_{T' ∈ N(g)} QI(X|Y|Z, T')` over the nodes of the unrooted gene tree, however it is rooted. The
+internal nodes of the rooted tree other than the root are the nodes of the unrooted tree, each with
+its two children and its complement as parts; at the root the third row of `C` is `0`, and `QI` with
+it. -/
 theorem alg1 {g : GeneTree X} (hnd : g.leaves.Nodup) (hcov : g.leafSet = univ)
     (A₁ A₂ A₃ : Finset X) :
     weight g A₁ A₂ A₃ = ∑ P ∈ vertices (unroot g.clusters), qiNode A₁ A₂ A₃ P := by
@@ -359,26 +363,33 @@ theorem alg1 {g : GeneTree X} (hnd : g.leaves.Nodup) (hcov : g.leafSet = univ)
 
 /-- **WEIGHT summed over the gene trees is `w`** (`alg1:w`, Algorithm 1: "Function WEIGHT is called
 for all `g ∈ G` and results are summed to compute `w` defined in Eq. (2)"). For rooted gene trees
-whose leaves are the taxa, each once, and pairwise disjoint parts, the sum of WEIGHT is the weight of
-the tripartition: the total weight of the quartet trees associated with it, each counted as many
-times as the gene trees induce it. -/
-theorem alg1_sum {k : ℕ} (G : Fin k → GeneTree X) (hG : ∀ i, (G i).leaves.Nodup ∧ (G i).leafSet = univ)
+whose leaves are the taxa, each once, the sum of WEIGHT is `w(X|Y|Z)` of Eq. (2), for any three sets of
+taxa. -/
+theorem alg1_sum {k : ℕ} (G : Fin k → GeneTree X)
+    (hG : ∀ i, (G i).leaves.Nodup ∧ (G i).leafSet = univ) (A₁ A₂ A₃ : Finset X) :
+    ∑ i, weight (G i) A₁ A₂ A₃ = w2 (fun i => unroot (G i).clusters) A₁ A₂ A₃ :=
+  sum_congr rfl fun i _ => alg1 (hG i).1 (hG i).2 A₁ A₂ A₃
+
+/-- WEIGHT summed over the gene trees is the weight of the tripartition, for pairwise disjoint parts:
+the total weight of the quartet trees associated with it, each counted as many times as the gene trees
+induce it (`alg1_sum` and Eq. (2), `eq2`). -/
+theorem alg1_sum_weight {k : ℕ} (G : Fin k → GeneTree X)
+    (hG : ∀ i, (G i).leaves.Nodup ∧ (G i).leafSet = univ)
     {A₁ A₂ A₃ : Finset X} (h₁₂ : Disjoint A₁ A₂) (h₁₃ : Disjoint A₁ A₃) (h₂₃ : Disjoint A₂ A₃) :
     (∑ i, weight (G i) A₁ A₂ A₃ : ℝ) =
       tripartitionWeight (geneWeight fun i => unroot (G i).clusters) A₁ A₂ A₃ := by
   have hbin : ∀ i, IsBinaryTree (unroot (G i).clusters) := fun i =>
     AstralII.GeneTree.isBinaryTree_unroot (hG i).1 (hG i).2
-  rw [eq2 (fun i => unroot (G i).clusters) hbin h₁₂ h₁₃ h₂₃, w2]
-  push_cast
-  refine sum_congr rfl fun i _ => ?_
-  rw [alg1 (hG i).1 (hG i).2]
+  rw [eq2 (fun i => unroot (G i).clusters) hbin h₁₂ h₁₃ h₂₃, ← alg1_sum G hG]
   push_cast
   rfl
 
 omit [Fintype X] [DecidableEq X] in
 /-- **The traversal has `2n - 1` steps** (`alg1:time`, Section 3.1: "calculating `w` for each
 tripartition requires `O(nk)` running time"). A rooted binary gene tree with `n` leaves has `2n - 1`
-nodes, and the loop of Algorithm 1 does `O(1)` work at each. -/
+nodes, and each step of the loop of Algorithm 1 is charged one operation (the paper: "a `O(1)`
+calculation that sums the same quantities already calculated for the children"); `k` gene trees give
+at most `2nk`. -/
 theorem length_postOrder (g : GeneTree X) : (postOrder g).length = 2 * g.leaves.length - 1 := by
   induction g with
   | leaf x => simp [postOrder, GeneTree.leaves]

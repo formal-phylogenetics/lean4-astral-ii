@@ -29,7 +29,7 @@ tripartitions-count	claim	0
 astral1:w-time	claim	1	astral:supp:thm1
 alg1:counts	claim	1
 alg1	claim	1	alg1:counts,eq1
-alg1:w	claim	1	alg1,eq2
+alg1:w	claim	1	alg1
 alg1:time	claim	1
 thm2	theorem	1	tripartitions-count,alg1:time
 intro:factor	claim	0

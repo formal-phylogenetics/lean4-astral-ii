@@ -59,25 +59,6 @@ theorem card_product_sides_le {𝒳 : Finset (Finset (Finset X))} (h𝒳 : ∀ b
   calc #(insert univ (sides 𝒳)) * #(sides 𝒳) ≤ (2 * #𝒳 + 1) * (2 * #𝒳) := Nat.mul_le_mul hci hc
     _ ≤ 6 * #𝒳 ^ 2 := by nlinarith
 
-/-- Step 1 of ASTRAL-I, kept by ASTRAL-II, takes at most `6n|X|²` operations. -/
-theorem tripartitionOperations_le {𝒳 : Finset (Finset (Finset X))}
-    (h𝒳 : ∀ b ∈ 𝒳, IsBipartition b) :
-    tripartitionOperations (sides 𝒳) ≤ 6 * Fintype.card X * #𝒳 ^ 2 := by
-  unfold tripartitionOperations
-  calc Fintype.card X * #((insert univ (sides 𝒳)) ×ˢ (sides 𝒳))
-      ≤ Fintype.card X * (6 * #𝒳 ^ 2) := Nat.mul_le_mul_left _ (card_product_sides_le h𝒳)
-    _ = 6 * Fintype.card X * #𝒳 ^ 2 := by ring
-
-/-- Step 3 of ASTRAL-I, the dynamic program, kept by ASTRAL-II, takes at most `6|X|²`
-operations. -/
-theorem recursionOperations_le {𝒳 : Finset (Finset (Finset X))}
-    (h𝒳 : ∀ b ∈ 𝒳, IsBipartition b) : recursionOperations (sides 𝒳) ≤ 6 * #𝒳 ^ 2 := by
-  unfold recursionOperations
-  calc ∑ A ∈ insert univ (sides 𝒳), #((sides 𝒳).filter fun A' => A' ⊂ A)
-      ≤ ∑ _A ∈ insert univ (sides 𝒳), #(sides 𝒳) := sum_le_sum fun A _ => card_filter_le _ _
-    _ = #((insert univ (sides 𝒳)) ×ˢ (sides 𝒳)) := by rw [sum_const, smul_eq_mul, card_product]
-    _ ≤ 6 * #𝒳 ^ 2 := card_product_sides_le h𝒳
-
 /-- A gene tree whose leaves are the taxa, each once, has `n` leaves. -/
 theorem length_leaves_eq {g : GeneTree X} (hnd : g.leaves.Nodup) (hcov : g.leafSet = univ) :
     g.leaves.length = Fintype.card X := by
@@ -86,7 +67,7 @@ theorem length_leaves_eq {g : GeneTree X} (hnd : g.leaves.Nodup) (hcov : g.leafS
 
 /-- **The number of tripartitions** (`tripartitions-count`, Section 3.1: "`O(|X|²)` such
 tripartitions need to be scored"). The allowed tripartitions `(A'|A - A'|L - A)` number at most
-`6|X|²`. -/
+`6|X|²`, as in ASTRAL-I's supplement (Theorem 1). -/
 theorem tripartitions_count {𝒳 : Finset (Finset (Finset X))} (h𝒳 : ∀ b ∈ 𝒳, IsBipartition b) :
     #(allowedTripartitions (sides 𝒳)) ≤ 6 * #𝒳 ^ 2 :=
   (card_le_card (filter_subset _ _)).trans (card_product_sides_le h𝒳)
@@ -109,7 +90,10 @@ theorem astral1_weight_time {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (h�
 
 /-- **Theorem 2** (`thm2`, Section 3.1: "The running time of ASTRAL-II is `O(nk|X|²)`"). For
 `k ≥ 1` rooted gene trees whose leaves are the `n` taxa, each once, and a set `X` of bipartitions,
-ASTRAL-II takes at most `24 n k |X|²` operations. -/
+ASTRAL-II takes at most `24 n k |X|²` operations. The paper counts the weights: `O(|X|²)` tripartitions
+(`tripartitions_count`) times `O(nk)` (`length_postOrder`); the steps that ASTRAL-II keeps from
+ASTRAL-I, computing the tripartitions and the dynamic program, are bounded by ASTRAL-I's supplement,
+Theorem 1. -/
 theorem theorem2 {k : ℕ} (G : Fin k → GeneTree X)
     (hG : ∀ i, (G i).leaves.Nodup ∧ (G i).leafSet = univ) (hk : 1 ≤ k)
     {𝒳 : Finset (Finset (Finset X))} (h𝒳 : ∀ b ∈ 𝒳, IsBipartition b) :
@@ -128,9 +112,11 @@ theorem theorem2 {k : ℕ} (G : Fin k → GeneTree X)
   have h2 := tripartitions_count h𝒳
   calc astralIIOperations G (sides 𝒳)
       ≤ 6 * n * x ^ 2 + 6 * x ^ 2 * (2 * n * k) + 6 * x ^ 2 := by
+        -- ASTRAL-I's steps 1 and 3, kept by ASTRAL-II: its supplement's Theorem 1
+        have hI := External.Mirarab2014.supp_theorem1 (fun i => unroot (G i).clusters)
+          (fun i => AstralII.GeneTree.isBinaryTree_unroot (hG i).1 (hG i).2) hk h𝒳
         unfold astralIIOperations
-        exact add_le_add (add_le_add (tripartitionOperations_le h𝒳)
-          (Nat.mul_le_mul h2 hsteps)) (recursionOperations_le h𝒳)
+        exact add_le_add (add_le_add hI.1 (Nat.mul_le_mul h2 hsteps)) hI.2.2.2.1
     _ ≤ 6 * (n * k) * x ^ 2 + 12 * n * k * x ^ 2 + 6 * (n * k) * x ^ 2 := by
         have hnk : 1 ≤ n * k := Nat.one_le_iff_ne_zero.2 (by positivity)
         have e1 : 6 * n * x ^ 2 ≤ 6 * (n * k) * x ^ 2 :=

@@ -498,7 +498,11 @@ assumptions of ASTRAL remain intact, as long as for each degree `d` node in an i
 treat it as a collection of `C(d, 3)` tripartitions"). For unrooted gene trees, binary or not, and
 three pairwise disjoint sets of taxa, the weight of the tripartition, the total weight of the quartet
 trees associated with it with each counted as many times as the gene trees induce it, is the sum of
-Eq. (3) over the nodes of the gene trees. -/
+Eq. (3) over the nodes of the gene trees. The proof is ASTRAL-I's for binary gene trees (the weights of
+its supplement, lean4-astral's `Astral.supp_W`), run at the nodes of any degree: each quartet tree of a
+gene tree maps to exactly two of its nodes (`poly_two_nodes`), at exactly one of which the cherry that
+lies inside a part of the tripartition lies inside a part of the node, where Eq. (3) counts it; and a
+quartet tree that Eq. (3) counts is induced by the gene tree (`poly_selection`). -/
 theorem poly_intact {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (h𝒯 : ∀ i, IsUnrootedTree (𝒯 i))
     {A₁ A₂ A₃ : Finset X} (h₁₂ : Disjoint A₁ A₂) (h₁₃ : Disjoint A₁ A₃) (h₂₃ : Disjoint A₂ A₃) :
     tripartitionWeight (geneWeight 𝒯) A₁ A₂ A₃ =
@@ -714,7 +718,13 @@ theorem add_mul_sub_le_pow_three (n : ℕ) : n + n * (n - 1) * (n - 2) ≤ n ^ 3
 /-- **The running time with polytomies** (`poly:time`, Section 3.3: "analyzing each polytomy
 requires time cubic in its degree ...; in this case, the running time is `O(n³k|X|²)`"). For `k ≥ 1`
 unrooted gene trees on `n` taxa, binary or not, Eq. (3) costs at most `n + n(n - 1)(n - 2)` per gene
-tree and tripartition, and ASTRAL-II at most `24 n³ k |X|²` operations. -/
+tree and tripartition, and ASTRAL-II at most `24 n³ k |X|²` operations.
+
+Departure from the paper: the paper bounds the cost through its worst case, "all gene trees have a
+polytomy with `d = n/2`", which is not the worst case (`poly_worst_strict`) and would not bound a gene
+tree with several polytomies. The bound is proved instead by counting triples of taxa: each ordered
+triple of distinct parts of a node holds a triple of distinct taxa, and a triple of distinct taxa lies
+in distinct parts of at most one node, in one order. -/
 theorem poly_time {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (h𝒯 : ∀ i, IsUnrootedTree (𝒯 i))
     (hk : 1 ≤ k) {𝒳 : Finset (Finset (Finset X))} (h𝒳 : ∀ b ∈ 𝒳, IsBipartition b) :
     (∀ i, polyTreeOperations (𝒯 i) ≤

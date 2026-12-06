@@ -70,7 +70,8 @@ related_formalizations:
 status:
   scope: >-
     Every mathematical claim of the paper and of its supplement (Fig. S14, Table S3) is formalized
-    and proved by the paper's arguments. Theorems 1 and 3 assume a binary rooted species tree. The
+    and proved by the paper's arguments, except the running time with polytomies, whose paper's step
+    is refuted. Theorems 1 and 3 assume a binary rooted species tree. The
     heuristics of Section 3.2 are random and are formalized as relations that hold of every result
     some run can give; Theorem 3 holds for every set of bipartitions they can produce. Running times
     are counts of the operations that the paper charges, for the search over a given set X, with no
@@ -101,8 +102,11 @@ fidelity:
     leaves out rooted species trees whose root has three children. Theorem 2 and the running times of
     the abstract assume at least one gene tree. The description of Eq. (1) (E1), the claim that
     Algorithm 2 computes the similarity (E3), and the worst case with polytomies (E5) are refuted, and
-    what holds is proved. Proofs: every proof follows the paper's argument; one route difference is
-    a use of a fact that the paper leaves implicit (that the heuristics add bipartitions of the taxa).
+    what holds is proved. Proofs: every proof follows the paper's argument except the running time
+    with polytomies, whose paper's step goes through the worst case that E5 refutes: it is proved by
+    counting triples of taxa (Section 7). Two route differences are uses of results that the paper
+    leaves implicit: ASTRAL-I's bounds on the steps that ASTRAL-II keeps (Theorem 2), and that the
+    heuristics add bipartitions of the taxa (Theorem 3).
     Readings (Section 6): trees are split families and hierarchies; gene trees a list; Algorithm 1
     traverses a rooted binary gene tree, any rooting of the unrooted gene tree; the set X may depend
     on the sample and on other randomness; the heuristics are relations (any tie-breaking, any

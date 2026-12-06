@@ -60,20 +60,22 @@ theorem theorem3 {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : Type*} [Measurab
     (h𝒳 : ∀ k ω, IsSearchSpace (geneTrees G k ω) (S k ω) (𝒳 k ω)) :
     Tendsto (fun k => P {ω | Returns (geneTrees G k ω) (𝒳 k ω) (unroot σ.clusters)}) atTop
       (𝓝 1) := by
-  -- the set `X` of ASTRAL-II contains the bipartitions of the gene trees, and, since the gene trees
-  -- are binary, consists of bipartitions: Theorem 1 applies
+  -- the set `X` of ASTRAL-II contains the bipartitions of the gene trees and, since the gene trees
+  -- are trees (binary ones, under the coalescent), consists of bipartitions: Theorem 1 applies
   refine theorem1 hσ hG 𝒳 ?_ fun k ω => (h𝒳 k ω).1
   filter_upwards [msc_binary hG] with ω hω k
   exact isBipartition_of_isSearchSpace (fun i => (hω i).2.isUnrootedTree) (h𝒳 k ω)
 
 /-- **ASTRAL-II on gene trees with polytomies** (`poly:astral`, Section 3.3: "all the algorithmic
 assumptions of ASTRAL remain intact, as long as for each degree `d` node in an input gene tree, we
-treat it as a collection of `C(d, 3)` tripartitions"). For unrooted gene trees, binary or not, Eq. (3)
-at their nodes gives the weights of the tripartitions (`AstralII.poly_intact`), which ASTRAL's dynamic
-program uses; so if some binary tree draws its bipartitions from `X`, ASTRAL-II returns a tree, and
-every tree it can return is an optimal solution of MQSST: a binary tree drawing its bipartitions from
-`X` whose quartet trees are induced by the most gene trees, the unresolved quartets of the gene trees
-counting for nothing. -/
+treat it as a collection of `C(d, 3)` tripartitions"). For unrooted gene trees, binary or not: Eq. (3)
+at their nodes gives the weights of the tripartitions (`AstralII.poly_intact`); and ASTRAL's dynamic
+program, with these weights, solves MQSST: if some binary tree draws its bipartitions from `X`, it
+returns a tree, and every tree it can return is a binary tree drawing its bipartitions from `X` whose
+quartet trees are induced by the most gene trees, the unresolved quartets of the gene trees counting
+for nothing (`External.Mirarab2014.theorem1`). In the formalization the dynamic program takes the
+weights of the tripartitions from their definition, so the two parts are proved independently; the
+first says that ASTRAL-II's computation gives those weights. -/
 theorem poly_astral {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (h𝒯 : ∀ i, IsUnrootedTree (𝒯 i))
     {𝒳 : Finset (Finset (Finset X))} (h𝒳 : ∀ b ∈ 𝒳, IsBipartition b)
     (hfeas : ∃ T, IsBinaryTree T ∧ DrawsFrom T 𝒳) :

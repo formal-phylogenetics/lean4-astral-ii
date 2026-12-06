@@ -35,12 +35,12 @@ collection rooted at [lean4-phylogenetics](https://github.com/formal-phylogeneti
 ## Main results
 
 The theorems marked ✓ are compared with their statements in the Challenge
-([`palomar/AstralII/Challenge.lean`](palomar/AstralII/Challenge.lean)).
+(`palomar/AstralII/Challenge.lean`).
 
 | Paper | Lean | Statement |
 | --- | --- | --- |
 | Theorem 1 ✓ | `AstralII.theorem1` | Under the multispecies coalescent on a binary species tree, ASTRAL with any sets of bipartitions `X ⊇ X₀` (those of the gene trees) returns the unrooted species tree with probability tending to 1. |
-| Algorithm 1 ✓ | `AstralII.alg1`, `AstralII.alg1_sum` | WEIGHT, a post-order traversal with a stack, computes each gene tree's term of Eq. (2), however the gene tree is rooted; summed over the gene trees, the weight of the tripartition. |
+| Algorithm 1 ✓ | `AstralII.alg1`, `AstralII.alg1_sum`, `AstralII.alg1_sum_weight` | WEIGHT, a post-order traversal with a stack, computes each gene tree's term of Eq. (2), however the gene tree is rooted; summed over the gene trees, `w` of Eq. (2), the weight of the tripartition. |
 | Theorem 2 ✓ | `AstralII.theorem2` | ASTRAL-II takes at most `24 n k \|X\|²` operations, for `k ≥ 1` gene trees on `n` taxa. |
 | Section 1 | `AstralII.intro_factor` | ASTRAL-I's weights cost `n(n - 2)` per tripartition and gene tree, ASTRAL-II's `2n - 1`. |
 | Section 3.3 ✓ | `AstralII.poly_intact` | For gene trees with polytomies, Eq. (3) at their nodes gives the weights of the tripartitions. |
@@ -58,14 +58,15 @@ to known values.
 
 | | Finding |
 | --- | --- |
-| E3 | Algorithm 2 does not compute the similarity of Section 3.2.1: on gene trees "rooted arbitrarily" it counts only the quartet trees whose other two taxa lie outside the subtree of the pair's least common ancestor, so it depends on the rooting and can give `0` for a similarity of `1`. It feeds only heuristics; Theorem 3 holds for any similarity. |
+| E3 | Algorithm 2 as printed does not compute the similarity of Section 3.2.1: on gene trees "rooted arbitrarily" it counts only the quartet trees whose other two taxa lie outside the subtree of the pair's least common ancestor, so it depends on the rooting and can give `0` for a similarity of `1`. ASTRAL's code had fixed this (version 4.6.3) before the paper; Theorem 3 holds for any similarity. |
 | E1 | Eq. (1) is not "the number of quartets shared by `T` and `T'`" (as in ASTRAL-I's supplement); the formula, and the weights it gives, are right. |
 | E2 | Theorems 1 and 3 need a binary species tree: ASTRAL returns only binary trees. |
 | E5 | The worst case with polytomies is the star tree, not a polytomy of degree `n/2`; the bound `O(n³k\|X\|²)` holds. |
 | E4, E6 | Algorithm 3 uses the first nine samples where the text says ten; typos. |
 
 The full list is in [REPORT.md](docs/AstralII/REPORT.md). Every formal proof follows the paper's
-argument; the route check records one use of a fact that the paper leaves implicit
+argument except the running time with polytomies, whose paper's step goes through the worst case that
+E5 refutes; the route check records two uses of results that the paper leaves implicit
 ([REPORT.md](docs/AstralII/REPORT.md), Section 7).
 
 ## Trust
@@ -94,9 +95,9 @@ argument; the route check records one use of a fact that the paper leaves implic
 
 ## Palomar
 
-[`palomar/AstralII/`](palomar/AstralII) holds the submission: [`Challenge.lean`](palomar/AstralII/Challenge.lean) (the statements, in Mathlib's vocabulary,
-with the definitions copied from [`AstralII/Defs.lean`](AstralII/Defs.lean)), [`Solution.lean`](palomar/AstralII/Solution.lean) (their proofs, from the
-library, through [`AstralII/Bridge.lean`](AstralII/Bridge.lean)) and [`comparator.json`](palomar/AstralII/comparator.json). To compare them:
+`palomar/AstralII/` holds the submission: `Challenge.lean` (the statements, in Mathlib's vocabulary,
+with the definitions copied from `AstralII/Defs.lean`), `Solution.lean` (their proofs, from the
+library, through `AstralII/Bridge.lean`) and `comparator.json`. To compare them:
 
 ```sh
 lake env lake comparator --config=palomar/AstralII/comparator.json
@@ -120,20 +121,26 @@ build them first.
 
 | Path | Holds |
 | --- | --- |
-| [`AstralII/Background/`](AstralII/Background) | Section 2: the WQ score, tripartitions, Eqs. (1) and (2), the score from the nodes, the dynamic program, Theorem 1 |
-| [`AstralII/Method/`](AstralII/Method) | Section 3: Algorithm 1 and Theorem 2, the similarity and Algorithm 2, the heuristics and Algorithm 3, polytomies, Theorem 3 |
-| [`AstralII/Trees.lean`](AstralII/Trees.lean) | Facts about trees that the proofs use: rooted gene trees, the nodes of binary trees, the star tree |
-| [`AstralII/External/`](AstralII/External) | The results of ASTRAL-I that the paper uses, proved from lean4-astral ([README](AstralII/External/Mirarab2014/README.md)) |
-| [`AstralII/Defs.lean`](AstralII/Defs.lean), [`AstralII/Bridge.lean`](AstralII/Bridge.lean) | The Challenge's definitions in Mathlib's vocabulary, and their agreement with the library's |
-| [`palomar/AstralII/`](palomar/AstralII) | The Palomar submission |
+| `AstralII/Background/` | Section 2: the WQ score, tripartitions, Eqs. (1) and (2), the score from the nodes, the dynamic program, Theorem 1 |
+| `AstralII/Method/` | Section 3: Algorithm 1 and Theorem 2, the similarity and Algorithm 2, the heuristics and Algorithm 3, polytomies, Theorem 3 |
+| `AstralII/Trees.lean` | Facts about trees that the proofs use: rooted gene trees, the nodes of binary trees, the star tree |
+| `AstralII/External/` | The results of ASTRAL-I that the paper uses, proved from lean4-astral ([README](AstralII/External/Mirarab2014/README.md)) |
+| `AstralII/Defs.lean`, `AstralII/Bridge.lean` | The Challenge's definitions in Mathlib's vocabulary, and their agreement with the library's |
+| `palomar/AstralII/` | The Palomar submission |
 | [`docs/AstralII/`](docs/AstralII) | The audit report, the credits, the routes of the paper's proofs |
 | [`scripts/`](scripts) | The audit, the route check, the documentation checks |
 
 ## Related work and credits
 
-- ASTRAL-II's search space is enlarged further, and its weights computed faster, by ASTRAL-III (Zhang,
-  Rabiee, Sayyari, Mirarab 2018). The paper's place in the literature, and what could come next:
-  [REPORT.md](docs/AstralII/REPORT.md), Sections 10 and 11.
+- ASTRAL-III (Zhang, Rabiee, Sayyari, Mirarab 2018) bounds the search space to `O(nk)` bipartitions,
+  scores a polytomy in time linear in its degree, and runs in `O(D(nk)^1.726)`, with Kane and Tao's
+  bound on the number of tripartitions. The paper's place in the literature, and what could come
+  next: [REPORT.md](docs/AstralII/REPORT.md), Sections 10 and 11.
+- Formalizations: [lean4-astral](https://github.com/formal-phylogenetics/lean4-astral) formalizes
+  ASTRAL-I, and this repository requires it;
+  [lean4phylo](https://github.com/chaoszhang/lean4phylo), independent, proves in Lean 4 that the
+  maximizers of the unconstrained quartet score are consistent for binary species trees, given
+  four-taxon dominance as a hypothesis ([REPORT.md](docs/AstralII/REPORT.md), Section 10).
 - The formalization was written by AI agents (Claude Opus 5.5, in Claude Code), at the request of
   The-Anh Vu-Le, following the
   [formalize-math-paper](https://github.com/vltanh/formalize-math-paper) procedure; no person has

@@ -2,3 +2,4 @@
 # Columns: label, the difference (+ a result the Lean proof uses that the paper's argument does not cite, - one it
 # cites that the Lean proof does not use), the reason.
 thm3	+additions	Theorem 1 asks that the set X consist of bipartitions of the taxa; the paper's proof takes for granted that the bipartitions its heuristics add are such bipartitions, which holds because they come from trees on the taxa (additions)
+thm2	+astral:supp:thm1	The paper counts only the weights; ASTRAL-II also computes the allowed tripartitions and runs the dynamic program, as ASTRAL-I does, and ASTRAL-I's supplement (Theorem 1) bounds those two steps

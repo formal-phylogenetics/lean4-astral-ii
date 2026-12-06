@@ -46,7 +46,7 @@ theorem alg1_sum {k : ℕ} (G : Fin k → GeneTree X)
     {A₁ A₂ A₃ : Finset X} (h₁₂ : Disjoint A₁ A₂) (h₁₃ : Disjoint A₁ A₃) (h₂₃ : Disjoint A₂ A₃) :
     (∑ i, weight (G i) A₁ A₂ A₃ : ℝ) =
       tripartitionWeight (geneWeight fun i => unroot (G i).clusters) A₁ A₂ A₃ := by
-  have h := AstralII.alg1_sum (fun i => (G i).toLib)
+  have h := AstralII.alg1_sum_weight (fun i => (G i).toLib)
     (fun i => by rw [GeneTree.leaves_toLib, GeneTree.leafSet_toLib]; exact hG i) h₁₂ h₁₃ h₂₃
   simp only [GeneTree.clusters_toLib] at h
   rw [tripartitionWeight_eq, geneWeight_eq]
