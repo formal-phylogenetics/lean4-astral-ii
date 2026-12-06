@@ -48,6 +48,22 @@ theorem theorem1 {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : Type*} [Measurab
     (h₀ : ∀ k ω, defaultBipartitions (geneTrees G k ω) ⊆ 𝒳 k ω) :
     Tendsto (fun k => P {ω | Returns (geneTrees G k ω) (𝒳 k ω) (unroot σ.clusters)}) atTop
       (𝓝 1) := by
-  sorry
+  have hTs : IsBinaryTree (unroot σ.clusters) :=
+    isBinaryTree_iff.2 ⟨σ.clusters, ⟨σ.isHierarchy, hσ⟩, rfl⟩
+  have hgene := External.Mirarab2014.gene_tree_eq hσ hG
+  refine tendsto_measure_of_ae_eventually ?_
+  filter_upwards [(External.Mirarab2014.unique_max hσ hG).1, hgene.1, h𝒳] with ω hω hω' h𝒳ω
+  filter_upwards [hω, hω'] with k hk hk'
+  -- one gene tree has the species tree's topology, so `X₀ ⊆ X` holds all its bipartitions
+  have hdraw : DrawsFrom (unroot σ.clusters) (𝒳 k ω) := fun A hA =>
+    h₀ k ω (hgene.2.2 k ω hk' A hA)
+  -- ASTRAL with `X` returns an optimal solution of MQSST, and the species tree is the only one
+  obtain ⟨hex, hopt⟩ := External.Mirarab2014.theorem1 (geneTrees G k ω) (h𝒳ω k) ⟨_, hTs, hdraw⟩
+  refine ⟨hex, fun T hT => ?_⟩
+  by_contra hne
+  have hO := hopt T hT
+  have hlt := hk T hO.isBinaryTree hne
+  have hle := hO.le _ hTs hdraw
+  linarith
 
 end AstralII
