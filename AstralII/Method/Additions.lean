@@ -111,9 +111,10 @@ def IsSearchSpace {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (S : X → X �
   defaultBipartitions 𝒯 ⊆ 𝒳 ∧
     ∀ b ∈ 𝒳, b ∉ defaultBipartitions 𝒯 → ∃ T, AddedTree 𝒯 S T ∧ ∃ A ∈ T, b = bipartition A
 
-/-- **The heuristics build trees** (`additions`, Section 3.2). For unrooted gene trees, every tree
-whose bipartitions ASTRAL-II adds to `X` is an unrooted tree on the taxa. -/
-theorem addedTree_isUnrootedTree {k : ℕ} {𝒯 : Fin k → Finset (Finset X)}
+/-- **The heuristics build trees** (`additions`, Section 3.2). For unrooted gene trees on a nonempty
+set of taxa, every tree whose bipartitions ASTRAL-II adds to `X` is an unrooted tree on the taxa.
+(With no taxa there is no unrooted tree.) -/
+theorem addedTree_isUnrootedTree [Nonempty X] {k : ℕ} {𝒯 : Fin k → Finset (Finset X)}
     (h𝒯 : ∀ i, IsUnrootedTree (𝒯 i)) {S : X → X → ℝ} {T : Finset (Finset X)}
     (hT : AddedTree 𝒯 S T) : IsUnrootedTree T := by
   sorry
