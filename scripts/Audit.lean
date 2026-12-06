@@ -327,6 +327,7 @@ meta def paperResults : List (String × Name) :=
    ("Abstract, times", ``AstralII.abs_time),
    ("Alg. 2, once", ``AstralII.alg2_once),
    ("Alg. 2, time", ``AstralII.alg2_time),
+   ("Alg. 2, time, by induction", ``AstralII.alg2_time_induction),
    ("Alg. 2", ``AstralII.alg2),
    ("Alg. 2, le", ``AstralII.alg2_le),
    ("Alg. 2, counterex.", ``AstralII.alg2_counterexample),
@@ -350,6 +351,7 @@ meta def paperResults : List (String × Name) :=
    ("Supp. S14b, unresolved", ``AstralII.supp_S14b_unresolved),
    ("Poly, time", ``AstralII.poly_time),
    ("Poly, worst", ``AstralII.poly_worst),
+   ("Poly, worst, strict", ``AstralII.poly_worst_strict),
    ("MSC binary", ``AstralII.msc_binary),
    ("Thm 3", ``AstralII.theorem3),
    ("Search space", ``AstralII.search_space)]
