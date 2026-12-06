@@ -165,7 +165,7 @@ Section 3.2.2: "for the two first greedy threshold values and the first 10 rando
 use a third strategy". In Algorithm 3, `c ← 0`, and the loop runs `c ← c + 1` before it tests
 `if t ≤ LTH and c < MIT` with `MIT = 10`: the pectinate trees come from the samples with
 `c = 1, …, 9`, the first nine. The thresholds agree (`t ≤ LTH = 1/100` holds for the first two values
-of `THS`). The formalization's relation `Alg3Tree` does not bound the number of samples, so it covers
+of `THS`). The formalization's relation [`AstralII.Alg3Tree`](../../AstralII/Method/Additions.lean#L74) does not bound the number of samples, so it covers
 both readings.
 
 ### E5. Section 3.3: "the worst case is when all gene trees have a polytomy with `d = n/2`"
@@ -230,12 +230,12 @@ running time is `O(n³k|X|²)` for all gene trees ([`poly_time`](../../AstralII/
   family `𝒳 k ω`); Theorem 1 asks that it contain `X₀` and consist of bipartitions almost surely.
 - **The species tree.** It is a binary rooted species tree, as in lean4-astral (E2).
 - **The heuristics.** They are random and break ties arbitrarily, so each is a relation that holds of
-  every result some run can give: the greedy consensus (`IsGreedyConsensus`, with any sorted order of
+  every result some run can give: the greedy consensus ([`AstralII.IsGreedyConsensus`](../../AstralII/Method/Consensus.lean#L77), with any sorted order of
   the bipartitions and any binary resolution when its polytomies are "randomly resolved"), UPGMA
-  (`UpgmaRun`, any pair of highest similarity), samples of a polytomy (`IsSample`), `sortBy`
-  (`IsSortedBy`, in which the reference taxon may stand anywhere: the paper does not place it), and
-  the trees that Algorithm 3 and Sections 3.2.1 and 3.2.3 add (`Alg3Tree`, `AddedTree`). A set that
-  ASTRAL-II can search (`IsSearchSpace`) contains the bipartitions of the gene trees, and its other
+  ([`AstralII.UpgmaRun`](../../AstralII/Method/Upgma.lean#L46), any pair of highest similarity), samples of a polytomy ([`AstralII.IsSample`](../../AstralII/Method/Resolve.lean#L57)), `sortBy`
+  ([`AstralII.IsSortedBy`](../../AstralII/Method/Resolve.lean#L307), in which the reference taxon may stand anywhere: the paper does not place it), and
+  the trees that Algorithm 3 and Sections 3.2.1 and 3.2.3 add ([`AstralII.Alg3Tree`](../../AstralII/Method/Additions.lean#L74), [`AstralII.AddedTree`](../../AstralII/Method/Additions.lean#L97)). A set that
+  ASTRAL-II can search ([`AstralII.IsSearchSpace`](../../AstralII/Method/Additions.lean#L113)) contains the bipartitions of the gene trees, and its other
   bipartitions come from such trees; Theorem 3 holds for every such set. The counters of Algorithm 3
   (`MIT`, `RWD`, `FRQ`) decide how many samples a run draws, not which trees it can build.
 - **Section 3.2.3.** The paper says only "we use the two resolved greedy consensus trees to infer a
