@@ -9,6 +9,7 @@
 wq:multiset	claim	0
 wq	definition	0
 tripartition	claim	0
+tripartition:exists	claim	0
 node-quartets	claim	0
 eq1	equation	0
 eq1:count	claim	0
@@ -16,6 +17,7 @@ eq1:shared	claim	0
 F	claim	0
 eq2	equation	0
 wq-half	claim	0
+xprime	definition	0
 dp:recursion	definition	0
 dp	claim	0
 dp:restricted	claim	0
@@ -48,11 +50,16 @@ poly:two-nodes	claim	0
 poly:one-node	claim	0
 poly:selection	claim	0
 eq3	equation	0
+poly:collection	claim	0
 # Section 3.3: "each resolved quartet tree maps to exactly two nodes in our multifurcating tree. Thus, all the
 # algorithmic assumptions of ASTRAL remain intact".
 poly:intact	claim	1	poly:two-nodes,poly:selection
+# Section 3.3: "Thus, all the algorithmic assumptions of ASTRAL remain intact": Eq. (3) gives the weights,
+# and ASTRAL-I's Theorem 1 applies.
+poly:astral	claim	1	poly:intact,astral:thm1
 supp:S14b	claim	0
 supp:S14b:unresolved	claim	0
+supp:S14b:resolved	claim	0
 poly:time	claim	1
 poly:worst	claim	0
 msc:binary	claim	0
