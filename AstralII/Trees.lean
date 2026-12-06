@@ -66,8 +66,10 @@ theorem card_vertices_of_isBinaryTree {T : Finset (Finset X)} (hT : IsBinaryTree
 def starTree : Finset (Finset X) :=
   univ.image (fun x => ({x} : Finset X)) ∪ univ.image (fun x => ({x} : Finset X)ᶜ)
 
-/-- The star tree is an unrooted tree. -/
-theorem isUnrootedTree_starTree : IsUnrootedTree (starTree : Finset (Finset X)) := by
+/-- With at least two taxa, the star tree is an unrooted tree. (With one taxon it holds the empty
+set.) -/
+theorem isUnrootedTree_starTree (hn : 2 ≤ Fintype.card X) :
+    IsUnrootedTree (starTree : Finset (Finset X)) := by
   sorry
 
 /-- With at least three taxa, the star tree has one node, which divides the taxa into
