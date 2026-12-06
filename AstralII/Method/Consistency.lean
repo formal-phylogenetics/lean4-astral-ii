@@ -43,7 +43,8 @@ their unrooted trees are binary. -/
 theorem msc_binary {σ : SpeciesTree X} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {G : ℕ → Ω → Finset (Finset X)} (hG : IsMSCSample σ P G) :
     ∀ᵐ ω ∂P, ∀ i, IsBinaryHierarchy (G i ω) ∧ IsBinaryTree (unroot (G i ω)) := by
-  sorry
+  filter_upwards [ae_isBinaryHierarchy hG] with ω hω i
+  exact ⟨hω i, isBinaryTree_iff.2 ⟨_, hω i, rfl⟩⟩
 
 /-- **Theorem 3** (`thm3`, Section 3.4). Under the multispecies coalescent on a binary species tree,
 ASTRAL-II is statistically consistent: whatever sets of bipartitions its heuristics add, with any
@@ -55,14 +56,18 @@ theorem theorem3 {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : Type*} [Measurab
     (h𝒳 : ∀ k ω, IsSearchSpace (geneTrees G k ω) (S k ω) (𝒳 k ω)) :
     Tendsto (fun k => P {ω | Returns (geneTrees G k ω) (𝒳 k ω) (unroot σ.clusters)}) atTop
       (𝓝 1) := by
-  sorry
+  -- the set `X` of ASTRAL-II contains the bipartitions of the gene trees, and, since the gene trees
+  -- are binary, consists of bipartitions: Theorem 1 applies
+  refine theorem1 hσ hG 𝒳 ?_ fun k ω => (h𝒳 k ω).1
+  filter_upwards [msc_binary hG] with ω hω k
+  exact isBipartition_of_isSearchSpace (fun i => (hω i).2.isUnrootedTree) (h𝒳 k ω)
 
 /-- **A larger search space** (`search-space`, Section 5.1.2: "Note that ASTRAL-II searches a
 larger tree space than ASTRAL-I"). Every tree that draws its bipartitions from those of the gene
 trees, ASTRAL-I's set `X`, draws them from every set that ASTRAL-II can search. -/
 theorem search_space {k : ℕ} {𝒯 : Fin k → Finset (Finset X)} {S : X → X → ℝ}
     {𝒳 : Finset (Finset (Finset X))} (h𝒳 : IsSearchSpace 𝒯 S 𝒳) {T : Finset (Finset X)}
-    (hT : DrawsFrom T (defaultBipartitions 𝒯)) : DrawsFrom T 𝒳 := by
-  sorry
+    (hT : DrawsFrom T (defaultBipartitions 𝒯)) : DrawsFrom T 𝒳 :=
+  fun A hA => h𝒳.1 (hT A hA)
 
 end AstralII
