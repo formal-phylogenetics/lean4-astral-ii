@@ -24,8 +24,11 @@ optimal solution of MQSST (`External.Mirarab2014.theorem1`).
   surely.)
 * Statistical consistency is as in ASTRAL-I (`Astral.theorem2_default`): the probability that ASTRAL
   returns the unrooted species tree, whatever its rule for breaking ties, tends to one.
-* The species tree is binary, as in ASTRAL-I's Theorem 2: ASTRAL returns binary trees, so it
-  cannot return a species tree whose unrooted tree is not binary.
+* The rooted species tree is binary, as in lean4-astral's formalization of ASTRAL-I's Theorem 2,
+  whose steps the proof uses. Some hypothesis of this kind is needed: ASTRAL returns binary trees,
+  so it cannot return a species tree whose unrooted tree is not binary. The hypothesis is stronger
+  than that: it also excludes a rooted species tree whose root has three children and whose unrooted
+  tree is binary, for which consistency also holds but is not proved here.
 -/
 
 @[expose] public noncomputable section

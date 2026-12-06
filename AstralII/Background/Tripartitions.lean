@@ -3,6 +3,7 @@ module
 public import AstralII.External.Mirarab2014.Tripartitions
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Astral.Approach.Recursion
 
 /-!
 # Section 2: quartet trees, tripartitions, `QI` and the weights
@@ -17,7 +18,9 @@ defines; the number `QI(T, T')` of Eq. (1) for two tripartitions; and the weight
 * `wq_multiset`: `k` binary gene trees on `n` taxa induce `k · C(n, 4)` quartet trees (`wq:multiset`).
 * `score_eq_sum_card`: the WQ score counts the quartet trees of this multiset that the tree also
   induces (`wq`).
-* `tripartition`: the nodes of a binary tree are its tripartitions, and conversely (`tripartition`).
+* `tripartition`, `tripartition_exists`: the nodes of a binary tree are its tripartitions, and
+  conversely every tripartition is a node of some binary tree (`tripartition`,
+  `tripartition:exists`).
 * `node_quartets`: the quartet trees a node defines, `F(|A|, |B|, |C|)` of them, are induced by every
   tree with that node (`node-quartets`).
 * `eq1`, `F_closed_form`: Eq. (1) and the closed form of `F` (`eq1`, `F`).
@@ -186,6 +189,31 @@ theorem tripartition {T : Finset (Finset X)} (hT : IsBinaryTree T) :
   ⟨fun _ hP => card_eq_three_of_mem_vertices hT hP,
     fun _ hA _ hB _ hC hAB hAC hBC hcov =>
       mem_vertices_of_sides hT.isUnrootedTree hA hB hC hAB hAC hBC hcov⟩
+
+/-- **Every tripartition is a node** (`tripartition:exists`, Supplementary Fig. S14a: "conversely
+any given tripartition defines a node"). Every partition of the taxa into three nonempty parts is a
+node of some unrooted binary tree: join binary trees on the three parts. -/
+theorem tripartition_exists {A B C : Finset X} (hA : A.Nonempty) (hB : B.Nonempty)
+    (hC : C.Nonempty) (hAB : Disjoint A B) (hAC : Disjoint A C) (hBC : Disjoint B C)
+    (hcov : A ∪ B ∪ C = univ) :
+    ∃ T, IsBinaryTree T ∧ ({A, B, C} : Finset (Finset X)) ∈ vertices T := by
+  obtain ⟨RA, hRA⟩ := exists_isBinaryClusterTree (𝒞 := univ) hA fun D _ _ => mem_univ D
+  obtain ⟨RB, hRB⟩ := exists_isBinaryClusterTree (𝒞 := univ) hB fun D _ _ => mem_univ D
+  obtain ⟨RC, hRC⟩ := exists_isBinaryClusterTree (𝒞 := univ) hC fun D _ _ => mem_univ D
+  have hRAB := IsBinaryClusterTree.node (mem_univ A) (mem_univ B) hAB hRA hRB
+  have hdis : Disjoint (A ∪ B) C := disjoint_union_left.2 ⟨hAC, hBC⟩
+  have hR := IsBinaryClusterTree.node (mem_univ _) (mem_univ C) hdis hRAB hRC
+  rw [hcov] at hR
+  set R := insert univ (insert (A ∪ B) (RA ∪ RB) ∪ RC)
+  have hmem : ∀ {D}, D ∈ R → D ≠ univ → D ∈ unroot R := fun hD hDu =>
+    mem_unroot.2 (Or.inl ⟨hD, hDu⟩)
+  have hne : ∀ {D E : Finset X}, E.Nonempty → Disjoint D E → D ≠ univ := by
+    intro D E hE hd hu
+    obtain ⟨e, he⟩ := hE
+    exact disjoint_left.1 hd (hu ▸ mem_univ e) he
+  refine ⟨unroot R, hR.isBinaryTree_unroot, mem_vertices_of_sides hR.isBinaryTree_unroot.isUnrootedTree
+    (hmem (by simp [R, hRA.self_mem]) (hne hB hAB)) (hmem (by simp [R, hRB.self_mem]) (hne hA hAB.symm))
+    (hmem (by simp [R, hRC.self_mem]) (hne hA hAC.symm)) hAB hAC hBC hcov⟩
 
 /-- **The quartet trees of a node** (`node-quartets`, Section 2: "Each tripartition also defines some
 number of quartet topologies that will be induced by any tree that includes that tripartition as a

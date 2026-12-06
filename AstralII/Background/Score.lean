@@ -15,6 +15,7 @@ builds draws its bipartitions from `X`.
 ## Main results
 
 * `wq_half`, `wq_half_score`: the score is half the sum of the weights of the nodes (`wq-half`).
+* `mem_sides_iff`: `X'` is the set of the sides of the bipartitions in `X` (`xprime`).
 * `dp_recursion`, `dp`: the recursion for `V(A)` and what it computes (`dp:recursion`, `dp`).
 * `dp_restricted`: the bipartitions of the tree constructed are in `X` (`dp:restricted`).
 
@@ -108,6 +109,22 @@ theorem wq_half_score {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (h𝒯 : �
       (hV.pairwiseDisjoint B (by simp) C (by simp) hBC)
 
 /-! ### The dynamic program -/
+
+/-- **The allowed clusters** (`xprime`, Section 2: "Let `X' = {A : A|L - A ∈ X}` (thus, `X'` is the
+set of both parts from all bipartitions in `X`)"). For a set `X` of bipartitions, a set of taxa is in
+`X'` (`Astral.sides X`) exactly when its bipartition is in `X`. -/
+theorem mem_sides_iff {𝒳 : Finset (Finset (Finset X))} (h𝒳 : ∀ b ∈ 𝒳, IsBipartition b)
+    {A : Finset X} : A ∈ sides 𝒳 ↔ bipartition A ∈ 𝒳 := by
+  constructor
+  · intro h
+    obtain ⟨b, hb, hAb⟩ := mem_biUnion.1 h
+    obtain ⟨B, -, -, rfl⟩ := h𝒳 b hb
+    simp only [bipartition, id, mem_insert, mem_singleton] at hAb
+    rcases hAb with rfl | rfl
+    · exact hb
+    · simpa [bipartition, pair_comm] using hb
+  · intro h
+    exact mem_biUnion.2 ⟨_, h, by simp [bipartition]⟩
 
 /-- **The recursion** (`dp:recursion`, Section 2:
 `V(A) = max_{A', A - A' ∈ X'} {V(A') + V(A - A') + w(A'|A - A'|L - A)}`). For `|A| ≠ 1`, `V(A)` is

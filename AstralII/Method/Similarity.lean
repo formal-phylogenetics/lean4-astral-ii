@@ -164,15 +164,13 @@ theorem alg2_once {g : GeneTree X} (hnd : g.leaves.Nodup) {l r : X} (hl : l ∈ 
   obtain ⟨v, hv, -⟩ := exists_splitAt hnd hl hr hlr
   rw [hv, List.length_singleton]
 
-set_option linter.unusedSectionVars false in
-set_option linter.unusedVariables false in
+omit [Fintype X] [DecidableEq X] in
 /-- **The number of updates** (`alg2:time`, Section 3.2.1: "would therefore require `O(n²k)`
 computations"). A rooted gene tree on `m` distinct leaves makes `C(m, 2)` updates, one for each pair
-of leaves. -/
-theorem alg2_time {g : GeneTree X} (hnd : g.leaves.Nodup) :
+of leaves; distinct labels are not needed. -/
+theorem alg2_time (g : GeneTree X) :
     (g.internalNodes.map fun v => v.1.leaves.length * v.2.leaves.length).sum =
       g.leaves.length.choose 2 := by
-  clear hnd
   induction g with
   | leaf x => simp [GeneTree.internalNodes, GeneTree.leaves]
   | node a b iha ihb =>

@@ -26,6 +26,8 @@ multi-species coalescent model, all gene trees are binary. As shown in Theorem 1
   `AstralII.poly_intact`), so its changes to the running time do not change its output.
 * Its set `X` is any set that it can search (`AstralII.IsSearchSpace`), for each number of genes and
   each outcome, with any similarity matrix: the heuristics are random.
+* The rooted species tree is binary, as in Theorem 1 (`AstralII.theorem1`, whose conventions say
+  why, and which cases this leaves out).
 -/
 
 @[expose] public noncomputable section

@@ -397,7 +397,7 @@ def weight (g : GeneTree X) (A₁ A₂ A₃ : Finset X) : ℕ :=
 
 /-- The operations of ASTRAL-II on the rooted gene trees `G` with the allowed clusters `𝒞`: steps 1
 and 3 of ASTRAL-I, and one operation for each allowed tripartition and each step of the traversal of
-each gene tree in Algorithm 1. -/
+each gene tree in Algorithm 1. The search over a given set `X` is counted; building `X` is not. -/
 def astralIIOperations {k : ℕ} (G : Fin k → GeneTree X) (𝒞 : Finset (Finset X)) : ℕ :=
   tripartitionOperations 𝒞 + #(allowedTripartitions 𝒞) * ∑ i, (postOrder (G i)).length +
     recursionOperations 𝒞

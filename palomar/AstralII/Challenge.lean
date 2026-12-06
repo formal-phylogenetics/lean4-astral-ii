@@ -34,7 +34,8 @@ Mathlib. The definitions below and the theorems are in the namespace `AstralIICh
   `astralIIOperations` counts ASTRAL-II's operations: `n` for each pair of a cluster of `X' ∪ {S}`
   and a cluster of `X'` (computing the tripartitions), one for each allowed tripartition and each
   step of the traversal of each gene tree (the weights), and one for each pair `A' ⊂ A` of `X'`
-  (the dynamic program).
+  (the dynamic program): the search over a given set `X`, as in the paper's argument, without the
+  heuristics that build `X`.
 * The heuristics of Section 3.2: the greedy consensus (`IsGreedyConsensus`), UPGMA (`UpgmaRun`,
   `IsUpgmaTree`), samples and resolutions of a polytomy (`IsSample`, `resolveNode`), pectinate trees
   (`pectinate`, `IsSortedBy`), the trees of Algorithm 3 (`Alg3Tree`) and all the trees whose
@@ -44,7 +45,7 @@ Mathlib. The definitions below and the theorems are in the namespace `AstralIICh
 ## The theorems
 
 * `theorem1` (Theorem 1): with any `𝒳 ⊇ X₀` consisting of bipartitions, ASTRAL is statistically
-  consistent under the multispecies coalescent on a binary species tree.
+  consistent under the multispecies coalescent on a binary rooted species tree.
 * `alg1_sum` (Algorithm 1): summed over the gene trees, `WEIGHT` is the weight of the tripartition.
 * `theorem2` (Theorem 2): ASTRAL-II runs in `O(nk|X|²)` operations, at most `24 n k |X|²`.
 * `poly_intact` (Section 3.3): for gene trees with polytomies, Eq. (3) at their nodes gives the
@@ -412,7 +413,7 @@ def weight (g : GeneTree X) (A₁ A₂ A₃ : Finset X) : ℕ :=
 
 /-- The operations of ASTRAL-II on the rooted gene trees `G` with the allowed clusters `𝒞`: steps 1
 and 3 of ASTRAL-I, and one operation for each allowed tripartition and each step of the traversal of
-each gene tree in Algorithm 1. -/
+each gene tree in Algorithm 1. The search over a given set `X` is counted; building `X` is not. -/
 def astralIIOperations {k : ℕ} (G : Fin k → GeneTree X) (𝒞 : Finset (Finset X)) : ℕ :=
   tripartitionOperations 𝒞 + #(allowedTripartitions 𝒞) * ∑ i, (postOrder (G i)).length +
     recursionOperations 𝒞

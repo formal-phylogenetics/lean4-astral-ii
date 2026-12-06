@@ -29,6 +29,10 @@ keeps ASTRAL-I's steps 1 (the allowed tripartitions, `Astral.tripartitionOperati
 dynamic program, `Astral.recursionOperations`) and replaces step 2, which charges `n` for each pair of
 an allowed tripartition and a node of a gene tree, by Algorithm 1, which charges one operation for
 each pair of an allowed tripartition and a step of the traversal of a rooted gene tree.
+
+As in the paper's argument for Theorem 2 ("The score `w` ... needs to be calculated for each
+tripartition and `O(|X|²)` such tripartitions need to be scored"), the counts are those of the search
+over a given set `X`: the heuristics that build `X` (Section 3.2) are not counted.
 -/
 
 @[expose] public noncomputable section

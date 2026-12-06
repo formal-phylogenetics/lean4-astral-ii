@@ -1,0 +1,21 @@
+{
+  "challenge_module": "AstralII.Challenge",
+  "solution_module": "AstralII.Solution",
+  "theorem_names": [
+    "AstralIIChallenge.theorem1",
+    "AstralIIChallenge.alg1_sum",
+    "AstralIIChallenge.theorem2",
+    "AstralIIChallenge.poly_intact",
+    "AstralIIChallenge.theorem3",
+    "AstralIIChallenge.exists_isMSCSample",
+    "AstralIIChallenge.weight_example",
+    "AstralIIChallenge.pectinate_example"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
