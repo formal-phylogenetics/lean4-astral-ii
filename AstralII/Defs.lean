@@ -487,11 +487,11 @@ def pectinate {Y : Type*} (x : Y) : List Y → GeneTree Y
   | [] => .leaf x
   | y :: ys => .node (.leaf x) (pectinate y ys)
 
-/-- `sortBy(S, x, sample)`: the list `O` starts with `x` and lists the other taxa of the sample,
-each once, by decreasing similarity to `x`. -/
+/-- `sortBy(S, x, sample)`: the list `O` lists the taxa of the sample, each once, the taxa other
+than `x` by decreasing similarity to `x`; `x` itself may stand anywhere. -/
 def IsSortedBy {Y : Type*} [DecidableEq Y] (S : Y → Y → ℝ) (x : Y) (O : List Y) (sample : Finset Y) :
     Prop :=
-  O.Nodup ∧ O.toFinset = sample ∧ O.head? = some x ∧ O.tail.Pairwise fun a b => S x b ≤ S x a
+  O.Nodup ∧ O.toFinset = sample ∧ (O.filter (· ≠ x)).Pairwise fun a b => S x b ≤ S x a
 
 /-- The thresholds `THS` of Algorithm 3. -/
 def THS : Finset ℝ := {0, 1 / 100, 1 / 50, 1 / 20, 1 / 10, 1 / 4, 1 / 3}
@@ -512,10 +512,11 @@ inductive Alg3Tree {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (S : X → X �
       (ht : t ∈ THS) (hgc : IsGreedyConsensus 𝒯 t false gc) (hP : P ∈ multifurcations gc)
       (hL₀ : IsSample P L₀) (hH : IsUpgmaTree (fun a b : L₀ => S a b) (univ.image fun x => {x}) H) :
       Alg3Tree 𝒯 S (resolveNode gc P (unroot H))
-  | pectinate {t : ℝ} {gc P : Finset (Finset X)} {L₀ : Finset X} {x : L₀} {O : List L₀}
+  | pectinate {t : ℝ} {gc P : Finset (Finset X)} {L₀ : Finset X} {x y : L₀} {ys : List L₀}
       (ht : t ∈ THS) (hgc : IsGreedyConsensus 𝒯 t false gc) (hP : P ∈ multifurcations gc)
-      (hL₀ : IsSample P L₀) (hlt : t ≤ LTH) (hO : IsSortedBy (fun a b : L₀ => S a b) x O univ) :
-      Alg3Tree 𝒯 S (resolveNode gc P (unroot (pectinate x O.tail).clusters))
+      (hL₀ : IsSample P L₀) (hlt : t ≤ LTH)
+      (hO : IsSortedBy (fun a b : L₀ => S a b) x (y :: ys) univ) :
+      Alg3Tree 𝒯 S (resolveNode gc P (unroot (pectinate y ys).clusters))
 
 /-- The trees whose bipartitions ASTRAL-II adds to `X`: the UPGMA tree of the similarity matrix
 (Section 3.2.1), the trees of Algorithm 3 (Section 3.2.2), and the polytomies of the gene trees

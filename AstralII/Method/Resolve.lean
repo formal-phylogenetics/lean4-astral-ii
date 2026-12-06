@@ -30,7 +30,7 @@ Mirarab, Warnow 2015, Section 3.2.2, Algorithm 3 and Supplementary Table S3.
 * `resolveNode_isResolutionOf`: resolving `P` according to a tree on the sample gives an unrooted
   tree that contains `T` (`resolve`).
 * `resolveNode_restrict`: that tree induces `r` on the sample, and its sides not in `T` are unions
-  of parts of `P` (`resolve`).
+  of parts of `P` (`resolve:according`).
 * `pectinate_example`, `pectinate_isBinaryTree`: the example of Table S3, and the pectinate tree of
   a list of distinct taxa is a binary tree (`pectinate`).
 
@@ -205,7 +205,7 @@ theorem resolveNode_isResolutionOf {T P : Finset (Finset X)} (hT : IsUnrootedTre
         have := h ▸ mem_univ (f z)
         simpa using this
 
-/-- **Resolving `p` according to `r`** (`resolve`, Table S3: "This function resolves `p`
+/-- **Resolving `p` according to `r`** (`resolve:according`, Table S3: "This function resolves `p`
 according to `r`"). For a node `P` of a tree `T`, a sample `L₀` of `P` and an unrooted tree `r` on
 the sample, `resolve(p, r)` induces `r` on the sample, and each of its sides that is not a side of
 `T` is a union of parts of `P`. -/
