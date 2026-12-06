@@ -130,6 +130,11 @@ theorem GeneTree.isBinaryHierarchy_clusters {g : GeneTree X} (hnd : g.leaves.Nod
   rw [← GeneTree.mem_leafSet, hcov]
   exact mem_univ x
 
+/-- The unrooted tree of a rooted gene tree whose leaves are the taxa, each once, is binary. -/
+theorem GeneTree.isBinaryTree_unroot {g : GeneTree X} (hnd : g.leaves.Nodup)
+    (hcov : g.leafSet = univ) : IsBinaryTree (unroot g.clusters) :=
+  isBinaryTree_iff.2 ⟨_, GeneTree.isBinaryHierarchy_clusters hnd hcov, rfl⟩
+
 /-! ### The nodes of a binary tree -/
 
 /-- The nodes of the unrooted tree of a binary hierarchy are its clusters `K` other than the root
