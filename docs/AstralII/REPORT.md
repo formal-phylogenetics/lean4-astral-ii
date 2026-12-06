@@ -132,7 +132,9 @@ algorithm are right.
 
 Neither theorem names the species tree's shape. ASTRAL returns binary trees only
 ([`returns_isBinaryTree`](../../AstralII/Background/Theorem1.lean#L46)): a species tree whose unrooted tree is not binary is never returned, so the
-probability of returning it is `0`, and both theorems fail for it. ASTRAL-I's Theorem 2 needs the
+probability of returning it is `0`, and both theorems fail for it. What holds for such a species
+tree is consistency up to resolution: ASTRAL's optimum is a binary resolution of it with probability
+tending to one (Section 10). ASTRAL-I's Theorem 2 needs the
 same hypothesis (lean4-astral, its E6). The formalization assumes a binary rooted
 species tree, as lean4-astral's Theorem 2 does: this also leaves out rooted species trees whose root
 has three children and whose unrooted tree is binary, to which the counterexample does not apply and
@@ -440,6 +442,16 @@ preprint is said.
   [Bioinformatics 37 (2021) 2317-2324](https://doi.org/10.1093/bioinformatics/btab093)) builds `X` from
   ASTRID trees on samples of the genes, and proves consistency when `X` contains the species tree's
   bipartitions in the limit, a weaker condition than Theorem 1's `X₀ ⊆ X`.
+- Species trees that are not binary, through phylogenetic networks. Under models of gene trees on a
+  network whose nodes may have any degree, the trees that maximize ASTRAL's criterion over all binary
+  trees are, with probability tending to one, resolutions of the network's tree of blobs (J. A.
+  Rhodes, E. S. Allman, C. Ané, H. Baños, a bioRxiv preprint of 2026,
+  [doi:10.64898/2026.05.28.728501](https://doi.org/10.64898/2026.05.28.728501), Theorem 3.1 and
+  Corollary 3.6). A species tree is its own tree of blobs, so for a species tree whose unrooted tree
+  is not binary, the case of E2, the unconstrained optimum resolves it in the limit. J. Dai, Y. Han,
+  E. K. Molloy ([Genome Res. (2026)](https://doi.org/10.1101/gr.282203.126), Theorem 1) prove the
+  same for binary networks, which leaves out species trees with polytomies, and derive it for ASTRAL's
+  search over the bipartitions of the gene trees.
 - J. A. Rhodes ([IEEE/ACM TCBB 17 (2020) 2107-2118](https://doi.org/10.1109/TCBB.2019.2917204),
   Remark 10) notes that, for one gene tree, ASTRAL-II's similarity is essentially equivalent to the
   quartet metrization of the gene tree, a tree metric, which does not depend on rooting.
@@ -518,12 +530,15 @@ in the paper.
 
 ### The formalization
 
-- **Species trees with a root of degree three.** The counterexample of E2 needs a species tree whose
-  unrooted tree is not binary, and the formalization proves Theorems 1 and 3 for a binary rooted species
-  tree. A rooted species tree whose root has three children and whose unrooted tree is binary falls in
-  between. The natural route is the four-taxon dominance (lean4-astral's [`Astral.quartet_prob_lt`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Coalescent.lean#L288)) for
-  such a tree: a quartet whose induced rooted tree has the trichotomy at its root is still resolved in
-  the unrooted tree.
+- **Species trees that are not binary.** The formalization proves Theorems 1 and 3 for a binary
+  rooted species tree. A rooted species tree whose root has three children and whose unrooted tree is
+  binary falls between it and the counterexample of E2; the natural route is the four-taxon dominance
+  (lean4-astral's [`Astral.quartet_prob_lt`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Coalescent.lean#L288)) for such a tree, since a quartet whose induced rooted tree
+  has the trichotomy at its root is still resolved in the unrooted tree. For a species tree whose
+  unrooted tree is not binary, the statement to prove is consistency up to resolution (Section 10),
+  for ASTRAL-II's `X`: it needs the gene tree probabilities of a quartet that the species tree leaves
+  unresolved, `1/3` each (Allman, Degnan and Rhodes 2011, Section 5), and, for the constrained search,
+  that `X` contains a binary resolution of the species tree with probability tending to one.
 - **Consistency from a weaker hypothesis on `X`.** The proof of Theorem 1 uses `X₀ ⊆ X` only to get
   that `X` contains the species tree's bipartitions with probability tending to one: the formalization
   could state Theorem 1 in that generality, which FASTRAL's theorem uses.
