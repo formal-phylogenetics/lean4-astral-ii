@@ -14,7 +14,8 @@ against `O(n²k|X|²)`), enlarges `X` by heuristics (Section 3.2), handles gene 
 and 3).
 
 Every mathematical claim of the paper and of its supplement is formalized and proved, by the paper's
-own arguments. The results of ASTRAL-I (Mirarab et al. 2014) that the proofs use come from
+own arguments, except the bound on the running time with polytomies, whose paper's argument goes
+through a worst case that is not one (E5). The results of ASTRAL-I (Mirarab et al. 2014) that the proofs use come from
 [lean4-astral](https://github.com/formal-phylogenetics/lean4-astral), which formalizes that paper.
 Nothing is assumed. The paper belongs to the hub
 [lean4-phylo-species-tree](https://github.com/formal-phylogenetics/lean4-phylo-species-tree), in the
