@@ -16,8 +16,11 @@ bipartitions of the gene trees and those of trees that three heuristics build:
   greedy consensus `gc` with threshold `t`, the UPGMA tree started from the clusters of `p`; and for
   random samples of one taxon from each cluster of `p`, the resolutions of `p` by the greedy
   consensus of the gene trees restricted to the sample (threshold `0`, polytomies resolved at
-  random), by the UPGMA tree of the similarity restricted to the sample, and, for `t ≤ LTH` and the
-  first `MIT` samples, by the pectinate trees of the sample sorted by similarity to each of its taxa;
+  random), by the UPGMA tree of the similarity restricted to the sample, and, for `t ≤ LTH`, by the
+  pectinate trees of the sample sorted by similarity to each of its taxa. Algorithm 3 increments its
+  counter `c` before it tests `c < MIT`, so it builds these pectinate trees from the first `MIT - 1`
+  samples, while Section 3.2.2 says "the first 10 random subsamples"; `Alg3Tree` does not bound the
+  number of samples, so it covers both readings;
 * 3.2.3: for each polytomy of a gene tree, its resolution by the greedy consensus of the gene trees
   with threshold `0`, its polytomies resolved.
 
@@ -84,10 +87,11 @@ inductive Alg3Tree {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (S : X → X �
       (hL₀ : IsSample P L₀) (hH : IsUpgmaTree (fun a b : L₀ => S a b) (univ.image fun x => {x}) H) :
       Alg3Tree 𝒯 S (resolveNode gc P (unroot H))
   /-- `updateX(resolve(p, pectinate(sortBy(S, s, sample))))`, for `t ≤ LTH`. -/
-  | pectinate {t : ℝ} {gc P : Finset (Finset X)} {L₀ : Finset X} {x : L₀} {O : List L₀}
+  | pectinate {t : ℝ} {gc P : Finset (Finset X)} {L₀ : Finset X} {x y : L₀} {ys : List L₀}
       (ht : t ∈ THS) (hgc : IsGreedyConsensus 𝒯 t false gc) (hP : P ∈ multifurcations gc)
-      (hL₀ : IsSample P L₀) (hlt : t ≤ LTH) (hO : IsSortedBy (fun a b : L₀ => S a b) x O univ) :
-      Alg3Tree 𝒯 S (resolveNode gc P (unroot (pectinate x O.tail).clusters))
+      (hL₀ : IsSample P L₀) (hlt : t ≤ LTH)
+      (hO : IsSortedBy (fun a b : L₀ => S a b) x (y :: ys) univ) :
+      Alg3Tree 𝒯 S (resolveNode gc P (unroot (pectinate y ys).clusters))
 
 /-- The trees whose bipartitions ASTRAL-II adds to `X` (Section 3.2). -/
 inductive AddedTree {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (S : X → X → ℝ) :
@@ -166,15 +170,6 @@ theorem isGroups_of_mem_vertices {T P : Finset (Finset X)} (hT : IsUnrootedTree 
   have hV : IsVertexPartition T P := (mem_filter.1 hP).2
   exact ⟨fun B hB => hT.nonempty_of_mem (hV.mem B hB), hV.pairwiseDisjoint, hV.cover⟩
 
-/-- A list that starts with `x` is `x` followed by its tail. -/
-theorem cons_tail_eq_of_head? {Y : Type*} {x : Y} {O : List Y} (h : O.head? = some x) :
-    x :: O.tail = O := by
-  cases O with
-  | nil => simp at h
-  | cons y ys =>
-    simp only [List.head?_cons, Option.some.injEq] at h
-    simp [h]
-
 /-- **The heuristics build trees** (`additions`, Section 3.2). For unrooted gene trees on a nonempty
 set of taxa, every tree whose bipartitions ASTRAL-II adds to `X` is an unrooted tree on the taxa.
 (With no taxa there is no unrooted tree.) -/
@@ -198,13 +193,9 @@ theorem addedTree_isUnrootedTree [Nonempty X] {k : ℕ} {𝒯 : Fin k → Finset
       have : Nonempty L₀ := (hL₀.nonempty hP).to_subtype
       exact (resolveNode_isResolutionOf (hgcU hgc hP) (mem_vertices_of_mem_multifurcations hP)
         hL₀ ⟨_, (upgma_singletons _ hH).1, rfl⟩).1
-    | @pectinate t gc P L₀ x O ht hgc hP hL₀ hlt hO =>
-      obtain ⟨hnd, hcov, hhead, -⟩ := hO
-      have hO' := cons_tail_eq_of_head? hhead
-      have hbin := pectinate_isBinaryTree (x := x) (xs := O.tail) (by rw [hO']; exact hnd)
-        fun y => by
-          rw [hO']
-          exact List.mem_toFinset.1 (hcov.symm ▸ mem_univ y)
+    | @pectinate t gc P L₀ x y ys ht hgc hP hL₀ hlt hO =>
+      obtain ⟨hnd, hcov, -⟩ := hO
+      have hbin := pectinate_isBinaryTree hnd fun z => List.mem_toFinset.1 (hcov.symm ▸ mem_univ z)
       exact (resolveNode_isResolutionOf (hgcU hgc hP) (mem_vertices_of_mem_multifurcations hP)
         hL₀ hbin.isUnrootedTree).1
   | @genePolytomy i rgc P L₀ hrgc hP hL₀ =>
