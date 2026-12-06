@@ -165,10 +165,10 @@ theorem alg2_once {g : GeneTree X} (hnd : g.leaves.Nodup) {l r : X} (hl : l ∈ 
   rw [hv, List.length_singleton]
 
 omit [Fintype X] [DecidableEq X] in
-/-- **The number of updates** (`alg2:time`, Section 3.2.1: "would therefore require `O(n²k)`
-computations"). A rooted gene tree on `m` distinct leaves makes `C(m, 2)` updates, one for each pair
-of leaves; distinct labels are not needed. -/
-theorem alg2_time (g : GeneTree X) :
+/-- The number of updates of Algorithm 2 on a rooted gene tree with `m` leaves is `C(m, 2)`, by
+induction on the tree: `C(a + b, 2) = C(a, 2) + C(b, 2) + ab`. Distinct labels are not needed. This
+is a shorter argument than the paper's, which counts each pair once (`alg2_time`). -/
+theorem alg2_time_induction (g : GeneTree X) :
     (g.internalNodes.map fun v => v.1.leaves.length * v.2.leaves.length).sum =
       g.leaves.length.choose 2 := by
   induction g with
@@ -177,6 +177,100 @@ theorem alg2_time (g : GeneTree X) :
     simp only [GeneTree.internalNodes, List.map_append, List.sum_append, iha, ihb,
       List.map_singleton, List.sum_singleton, GeneTree.leaves, List.length_append]
     exact (choose_two_add _ _).symm
+
+/-- **The number of updates** (`alg2:time`, Section 3.2.1: "This will process each pair of nodes in
+each of the input `k` genes exactly once and would therefore require `O(n²k)` computations"). In a
+rooted gene tree with `m` distinct leaves, each pair of leaves is split by the children of exactly
+one internal node (`alg2_once`), so the updates number `C(m, 2)`. -/
+theorem alg2_time {g : GeneTree X} (hnd : g.leaves.Nodup) :
+    (g.internalNodes.map fun v => v.1.leaves.length * v.2.leaves.length).sum =
+      g.leaves.length.choose 2 := by
+  set S := g.leafSet
+  set V := g.internalNodes.toFinset
+  have hVnd := Phylogenetics.GeneTree.nodup_internalNodes hnd
+  -- the leaves below the two children of an internal node: distinct, and leaves of `g`
+  have hparts : ∀ v ∈ g.internalNodes, v.1.leaves.Nodup ∧ v.2.leaves.Nodup ∧
+      Disjoint v.1.leafSet v.2.leafSet ∧ v.1.leafSet ⊆ S ∧ v.2.leafSet ⊆ S := by
+    intro v hv
+    have hinf := GeneTree.leaves_infix_of_mem_internalNodes hv
+    have hnd' := hnd.sublist hinf.sublist
+    obtain ⟨h1, h2, h3⟩ := List.nodup_append.1 hnd'
+    refine ⟨h1, h2, disjoint_left.2 fun x hx1 hx2 =>
+      h3 x (GeneTree.mem_leafSet.1 hx1) x (GeneTree.mem_leafSet.1 hx2) rfl, fun x hx => ?_,
+      fun x hx => ?_⟩
+    · exact GeneTree.mem_leafSet.2
+        (hinf.subset (List.mem_append_left _ (GeneTree.mem_leafSet.1 hx)))
+    · exact GeneTree.mem_leafSet.2
+        (hinf.subset (List.mem_append_right _ (GeneTree.mem_leafSet.1 hx)))
+  -- the updates at a node: the ordered pairs of a leaf on the left and a leaf on the right
+  let f : GeneTree X × GeneTree X → X → X → ℕ := fun v l r =>
+    if l ∈ v.1.leafSet ∧ r ∈ v.2.leafSet then 1 else 0
+  have hcount : ∀ {A : Finset X}, A ⊆ S → ∑ l ∈ S, (if l ∈ A then 1 else 0) = #A := fun hA => by
+    rw [sum_boole, filter_mem_eq_inter, inter_eq_right.2 hA]
+    rfl
+  have hnode : ∀ v ∈ g.internalNodes,
+      v.1.leaves.length * v.2.leaves.length = ∑ l ∈ S, ∑ r ∈ S, f v l r := by
+    intro v hv
+    obtain ⟨h1, h2, -, hs1, hs2⟩ := hparts v hv
+    rw [← List.toFinset_card_of_nodup h1, ← List.toFinset_card_of_nodup h2]
+    change #v.1.leafSet * #v.2.leafSet = _
+    rw [← hcount hs1, ← hcount hs2, sum_mul_sum]
+    refine sum_congr rfl fun l _ => sum_congr rfl fun r _ => ?_
+    simp only [f, ite_and]
+    split_ifs <;> simp
+  -- each pair of distinct leaves is split at exactly one node, in one of the two orders
+  have hpair : ∀ l ∈ S, ∀ r ∈ S, ∑ v ∈ V, (f v l r + f v r l) = if l = r then 0 else 1 := by
+    intro l hl r hr
+    split_ifs with hlr
+    · subst hlr
+      refine sum_eq_zero fun v hv => ?_
+      obtain ⟨-, -, hd, -, -⟩ := hparts v (List.mem_toFinset.1 hv)
+      have : ¬ (l ∈ v.1.leafSet ∧ l ∈ v.2.leafSet) := fun h => disjoint_left.1 hd h.1 h.2
+      simp only [f, if_neg this, add_zero]
+    · have hone := alg2_once hnd (GeneTree.mem_leafSet.1 hl) (GeneTree.mem_leafSet.1 hr) hlr
+      have hsum : ∀ v ∈ V, f v l r + f v r l = if SplitAt v.1 v.2 l r then 1 else 0 := by
+        intro v hv
+        obtain ⟨-, -, hd, -, -⟩ := hparts v (List.mem_toFinset.1 hv)
+        simp only [f, SplitAt, GeneTree.mem_leafSet]
+        by_cases h1 : l ∈ v.1.leaves ∧ r ∈ v.2.leaves
+        · have h2 : ¬ (r ∈ v.1.leaves ∧ l ∈ v.2.leaves) := fun h2 =>
+            disjoint_left.1 hd (GeneTree.mem_leafSet.2 h1.1) (GeneTree.mem_leafSet.2 h2.2)
+          simp [h1, h2]
+        · by_cases h2 : r ∈ v.1.leaves ∧ l ∈ v.2.leaves <;> simp [h1, h2]
+      rw [sum_congr rfl hsum, sum_boole]
+      have : V.filter (fun v => SplitAt v.1 v.2 l r) =
+          (g.internalNodes.filter fun v => decide (SplitAt v.1 v.2 l r)).toFinset := by
+        ext v
+        simp [V]
+      rw [this, List.toFinset_card_of_nodup (hVnd.filter _), hone]
+      rfl
+  have hsum : (g.internalNodes.map fun v => v.1.leaves.length * v.2.leaves.length).sum =
+      ∑ v ∈ V, ∑ l ∈ S, ∑ r ∈ S, f v l r := by
+    rw [List.map_congr_left hnode, List.sum_toFinset _ hVnd]
+  -- twice the updates count the ordered pairs of distinct leaves
+  have hswap : ∑ v ∈ V, ∑ l ∈ S, ∑ r ∈ S, f v r l = ∑ v ∈ V, ∑ l ∈ S, ∑ r ∈ S, f v l r :=
+    sum_congr rfl fun v _ => sum_comm
+  have h2 : 2 * ∑ v ∈ V, ∑ l ∈ S, ∑ r ∈ S, f v l r = #S * (#S - 1) := by
+    calc 2 * ∑ v ∈ V, ∑ l ∈ S, ∑ r ∈ S, f v l r
+        = ∑ v ∈ V, ∑ l ∈ S, ∑ r ∈ S, f v l r + ∑ v ∈ V, ∑ l ∈ S, ∑ r ∈ S, f v r l := by
+          rw [two_mul, hswap]
+      _ = ∑ v ∈ V, ∑ l ∈ S, ∑ r ∈ S, (f v l r + f v r l) := by
+          simp only [← sum_add_distrib]
+      _ = ∑ l ∈ S, ∑ r ∈ S, ∑ v ∈ V, (f v l r + f v r l) := by
+          rw [sum_comm]
+          exact sum_congr rfl fun l _ => sum_comm
+      _ = ∑ l ∈ S, ∑ r ∈ S, if l = r then 0 else 1 :=
+          sum_congr rfl fun l hl => sum_congr rfl fun r hr => hpair l hl r hr
+      _ = ∑ _l ∈ S, (#S - 1) := by
+          refine sum_congr rfl fun l hl => ?_
+          have : ∀ r, (if l = r then 0 else 1) = if l ≠ r then 1 else 0 := fun r => by
+            split_ifs <;> simp_all
+          simp only [this, sum_boole, filter_ne, card_erase_of_mem hl]
+          rfl
+      _ = #S * (#S - 1) := by rw [sum_const, smul_eq_mul]
+  have hm : #S = g.leaves.length := List.toFinset_card_of_nodup hnd
+  rw [hsum, Nat.choose_two_right, ← hm]
+  omega
 
 /-! ### The entries of the matrix -/
 
