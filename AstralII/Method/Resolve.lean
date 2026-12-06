@@ -15,16 +15,22 @@ Mirarab, Warnow 2015, Section 3.2.2, Algorithm 3 and Supplementary Table S3.
   the results."
 * "`pectinate(O)`: `O` is an ordered list of taxa. This function returns a pectinate unrooted tree
   based on `O`. For example, for `O = (a, d, e, c, b)`, the results is `(a, (d, (e, (c, b))))`."
-* "`sortBy(S, s, sample)`": the taxa of the sample sorted by decreasing similarity to `s` (Section
-  3.2.2: "for each subsampled taxon `x`, we resolve the polytomy as a pectinate tree by sorting the
-  remaining taxa according to their similarity with `x` (in decreasing order)").
+* "`sortBy(S, s, sample)`: Sorts a list of taxa `s` based on their decreasing similarity to
+  `sample` and according to the similarity matrix `S`", with the roles of `s` and `sample`
+  exchanged: Algorithm 3's caption reads "sortBy sorts a list of taxa based on their decreasing
+  similarity to a given taxon", and Section 3.2.2 "for each subsampled taxon `x`, we resolve the
+  polytomy as a pectinate tree by sorting the remaining taxa according to their similarity with `x`
+  (in decreasing order)". The list holds the taxa of the sample, those other than `s` by decreasing
+  similarity to `s`; the paper does not say where `s` itself stands, and it may stand anywhere.
 
 ## Main results
 
 * `resolve_compatible`: the tree `T` restricted to a sample of its node `P` has only trivial splits,
   so every tree on the sample is compatible with it (`resolve:compatible`).
-* `resolveNode_isResolutionOf`: resolving `P` according to a tree on the sample gives an unrooted tree that contains
-  `T` (`resolve`).
+* `resolveNode_isResolutionOf`: resolving `P` according to a tree on the sample gives an unrooted
+  tree that contains `T` (`resolve`).
+* `resolveNode_restrict`: that tree induces `r` on the sample, and its sides not in `T` are unions
+  of parts of `P` (`resolve`).
 * `pectinate_example`, `pectinate_isBinaryTree`: the example of Table S3, and the pectinate tree of
   a list of distinct taxa is a binary tree (`pectinate`).
 
@@ -114,7 +120,8 @@ theorem exists_liftSide_eq_filter {T P : Finset (Finset X)} (hP : IsVertexPartit
 /-- **Resolving a polytomy** (`resolve`, Table S3: "Every bipartition in `r` defines a further
 resolution of `p`. This function resolves `p` according to `r`"). For a node `P` of an unrooted tree
 `T`, a sample `L₀` of `P` and an unrooted tree `r` on the sample, `resolve(p, r)` is an unrooted tree
-that contains `T`: a resolution of `T`. -/
+that contains `T`: a resolution of `T`. It resolves `P` according to `r`: it induces `r` on the
+sample, and its new sides are unions of parts of `P` (`resolveNode_restrict`). -/
 theorem resolveNode_isResolutionOf {T P : Finset (Finset X)} (hT : IsUnrootedTree T) (hP : P ∈ vertices T)
     {L₀ : Finset X} (hL₀ : IsSample P L₀) {r : Finset (Finset L₀)} (hr : IsUnrootedTree r) :
     IsResolutionOf (resolveNode T P r) T := by
@@ -198,6 +205,75 @@ theorem resolveNode_isResolutionOf {T P : Finset (Finset X)} (hT : IsUnrootedTre
         have := h ▸ mem_univ (f z)
         simpa using this
 
+/-- **Resolving `p` according to `r`** (`resolve`, Table S3: "This function resolves `p`
+according to `r`"). For a node `P` of a tree `T`, a sample `L₀` of `P` and an unrooted tree `r` on
+the sample, `resolve(p, r)` induces `r` on the sample, and each of its sides that is not a side of
+`T` is a union of parts of `P`. -/
+theorem resolveNode_restrict {T P : Finset (Finset X)} (hP : P ∈ vertices T) {L₀ : Finset X}
+    (hL₀ : IsSample P L₀) {r : Finset (Finset L₀)} (hr : IsUnrootedTree r) :
+    restrictSplits L₀ (resolveNode T P r) = r ∧
+      ∀ A ∈ resolveNode T P r, A ∉ T → ∃ Q ⊆ P, A = Q.sup id := by
+  have hV : IsVertexPartition T P := (mem_filter.1 hP).2
+  obtain ⟨f, hfid, -, hlift⟩ := exists_liftSide_eq_filter hV hL₀
+  refine ⟨?_, fun A hA hAT => ?_⟩
+  swap
+  · rcases mem_union.1 hA with h | h
+    · exact absurd h hAT
+    · obtain ⟨S, -, rfl⟩ := mem_image.1 h
+      exact ⟨_, filter_subset _ _, rfl⟩
+  have hL2 : 2 ≤ Fintype.card L₀ := by
+    rw [Fintype.card_coe]
+    obtain ⟨B₁, hB₁, B₂, hB₂, h12⟩ := one_lt_card.1 (by have := hV.three_le; omega : 1 < #P)
+    obtain ⟨y₁, hy₁⟩ := card_eq_one.1 (hL₀ B₁ hB₁)
+    obtain ⟨y₂, hy₂⟩ := card_eq_one.1 (hL₀ B₂ hB₂)
+    have h1 : y₁ ∈ B₁ ∩ L₀ := hy₁ ▸ mem_singleton_self _
+    have h2 : y₂ ∈ B₂ ∩ L₀ := hy₂ ▸ mem_singleton_self _
+    refine one_lt_card.2 ⟨y₁, (mem_inter.1 h1).2, y₂, (mem_inter.1 h2).2, fun h => ?_⟩
+    exact disjoint_left.1 (hV.pairwiseDisjoint B₁ hB₁ B₂ hB₂ h12) (mem_inter.1 h1).1
+      (h ▸ (mem_inter.1 h2).1)
+  have hrSF := hr.isSplitFamily hL2
+  have htrace : ∀ S : Finset L₀, (liftSide P S).subtype (· ∈ L₀) = S := by
+    intro S
+    ext y
+    simp [mem_subtype, hlift, hfid]
+  have hone : ∀ B : Finset X, #(B ∩ L₀) ≤ 1 → (B ∩ L₀).Nonempty →
+      ∃ y : L₀, B.subtype (· ∈ L₀) = {y} := by
+    intro B h1 hne
+    obtain ⟨y, hy⟩ := card_eq_one.1 (le_antisymm h1 (card_pos.2 hne))
+    have hyB : y ∈ B ∩ L₀ := hy ▸ mem_singleton_self y
+    refine ⟨⟨y, (mem_inter.1 hyB).2⟩, ?_⟩
+    ext ⟨z, hz⟩
+    rw [mem_subtype, mem_singleton, Subtype.mk.injEq]
+    constructor
+    · intro hzB
+      have hz' : z ∈ B ∩ L₀ := mem_inter.2 ⟨hzB, hz⟩
+      rw [hy] at hz'
+      exact mem_singleton.1 hz'
+    · rintro rfl
+      exact (mem_inter.1 hyB).1
+  ext C
+  rw [mem_restrictSplits]
+  constructor
+  · rintro ⟨A, hA, hAS, hAcS, rfl⟩
+    rcases mem_union.1 hA with hAT | hAr
+    · rcases resolve_compatible hP hL₀ A hAT with h1 | h1
+      · obtain ⟨y, hy⟩ := hone A h1 hAS
+        rw [hy]
+        exact hrSF.singleton_mem y
+      · obtain ⟨y, hy⟩ := hone Aᶜ h1 hAcS
+        rw [subtype_compl] at hy
+        rw [← compl_compl (A.subtype (· ∈ L₀)), hy]
+        exact hrSF.compl_mem _ (hrSF.singleton_mem y)
+    · obtain ⟨S, hS, rfl⟩ := mem_image.1 hAr
+      rw [htrace]
+      exact hS
+  · intro hC
+    refine ⟨liftSide P C, mem_union_right _ (mem_image_of_mem _ hC), ?_, ?_, htrace C⟩
+    · rw [← subtype_nonempty_iff, htrace]
+      exact hr.nonempty_of_mem hC
+    · rw [← subtype_nonempty_iff, subtype_compl, htrace]
+      exact hr.nonempty_of_mem (hr.compl_mem hC)
+
 /-- `pectinate(O)` for the list `O = x :: xs`: the rooted tree `(x, (x₁, (x₂, …)))`. -/
 def pectinate {Y : Type*} (x : Y) : List Y → GeneTree Y
   | [] => .leaf x
@@ -225,10 +301,11 @@ theorem pectinate_isBinaryTree {x : X} {xs : List X} (hnd : (x :: xs).Nodup)
   · rw [GeneTree.leafSet, leaves_pectinate]
     exact eq_univ_iff_forall.2 fun y => List.mem_toFinset.2 (hcov y)
 
-/-- `sortBy(S, x, sample)`: the list `O` starts with `x` and lists the other taxa of the sample, each
-once, by decreasing similarity to `x`. -/
+/-- `sortBy(S, x, sample)`: the list `O` lists the taxa of the sample, each once, the taxa other
+than `x` by decreasing similarity to `x`; `x` itself may stand anywhere (the paper does not place
+it). -/
 def IsSortedBy {Y : Type*} [DecidableEq Y] (S : Y → Y → ℝ) (x : Y) (O : List Y) (sample : Finset Y) :
     Prop :=
-  O.Nodup ∧ O.toFinset = sample ∧ O.head? = some x ∧ O.tail.Pairwise fun a b => S x b ≤ S x a
+  O.Nodup ∧ O.toFinset = sample ∧ (O.filter (· ≠ x)).Pairwise fun a b => S x b ≤ S x a
 
 end AstralII
