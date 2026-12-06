@@ -104,7 +104,7 @@ automation:
       framework: "Claude Code 2.1.337 (VS Code extension, Claude Agent SDK)"
       tool_setup: "The formalize-math-paper skill (a local copy); Lean 4 and lake run locally by the agents; sub-agents for the review of the statements, the proofs of Algorithm 2 and Section 3.3 and of the heuristics (each in a git worktree of its own), the comparison of the proofs with the paper's arguments, the survey of the literature and of ASTRAL's source code, and the check of the report against the sources; Comparator and Palomar's local checks."
       cost:
-        wall_time: "1.8 hours from the request to the commit that completes the report, unattended; 1.8 hours of sub-agent work, at most 3 sub-agents at once"
+        wall_time: "1.8 hours from the request to the commit that completes the report, unattended, with 1.8 hours of sub-agent work, at most 3 sub-agents at once; then 0.4 hours, with the maintainer present, to extend Theorems 1 and 3 to every species tree whose unrooted tree is binary"
         spend_usd: "not tracked"
         hardware: "local machine for Lean; models via API"
       prompting_notes: "One prompt invoking the skill to formalize the paper while lean4-astral was being completed, followed by the maintainer's request to work through the night without questions; the decisions on the reading of the paper were taken by the agent and recorded. The next morning, two prompts asked to finish the work and to publish it, and the maintainer answered the agent's questions on the repository, the preflight and the other repositories to push."

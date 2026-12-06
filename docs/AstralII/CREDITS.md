@@ -79,3 +79,16 @@ questions, and run Palomar's preflight.
 - One sub-agent reviewed the changed statements, proofs and documents against the paper and the
   sources.
 - The main session ran the audit, the route check, Comparator and Palomar's local checks again.
+
+Figures, from the maintainer's request (2026-12-06 06:49 CST) to the commit that completes the work
+(`a635e30`, 2026-12-06 07:13 CST), from the session's transcript:
+
+| Measure | Value |
+| --- | --- |
+| Elapsed time | 0.4 hours, with the maintainer present |
+| Model | Claude Opus 5.5 (`claude-opus-5-5`), for the main session and the sub-agent |
+| Sub-agents | 1, the reviewer; 0.1 hours of work, 66 tool calls |
+| Main session | 161 tool calls |
+| Tokens, main session | 0.16M output, 0.54M input, 30M cache reads |
+| Tokens, sub-agent | 0.05M output, 0.23M input, 9M cache reads |
+| Cost | not tracked |
