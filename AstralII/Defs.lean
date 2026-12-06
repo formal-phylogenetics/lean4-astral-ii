@@ -148,11 +148,6 @@ def IsBinaryTree (T : Finset (Finset X)) : Prop :=
 
 namespace SpeciesTree
 
-/-- A species tree is binary if every cluster with at least two taxa is the union of two disjoint
-clusters (equivalently, every internal node has exactly two children). -/
-def IsBinary (σ : SpeciesTree X) : Prop :=
-  ∀ A ∈ σ.clusters, 2 ≤ #A → ∃ B ∈ σ.clusters, ∃ C ∈ σ.clusters, Disjoint B C ∧ B ∪ C = A
-
 /-- The distribution of rooted gene trees (topologies, given by their clusters) under the
 multispecies coalescent on `σ`, with lineages sampled according to `s : L → X`. -/
 noncomputable def rootedDist (σ : SpeciesTree X) (s : L → X) (G : Finset (Finset L)) : ℝ :=

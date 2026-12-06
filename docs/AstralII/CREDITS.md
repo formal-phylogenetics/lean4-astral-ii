@@ -63,3 +63,19 @@ report (`9a89c93`, 2026-12-06 00:25 CST), from the session's transcript:
 | Tokens, main session | 0.57M output, 1.16M input, 178M cache reads |
 | Tokens, sub-agents | 0.70M output, 2.06M input, 88M cache reads |
 | Cost | not tracked |
+
+## Completion and publication (2026-12-06)
+
+In the morning the maintainer asked to finish the work and to publish it: to create the repository,
+push it with the commits of this round in the hub, the paper library and the catalogue of open
+questions, and run Palomar's preflight.
+
+- The main session proved the two steps of ASTRAL-I's Theorem 2 that Theorem 1 uses for every species
+  tree whose unrooted tree is binary, where lean4-astral assumes a binary rooted species tree: the
+  four-taxon comparison from the probabilities of Allman, Degnan and Rhodes (2011) for every species
+  tree on four taxa, and the matching gene tree from the positive probability of every binary rooted
+  gene tree. Theorems 1 and 3 assume this hypothesis, which E2 shows to be necessary, and
+  lean4-allman2011 became a direct requirement.
+- One sub-agent reviewed the changed statements, proofs and documents against the paper and the
+  sources.
+- The main session ran the audit, the route check, Comparator and Palomar's local checks again.

@@ -27,6 +27,13 @@ name = "Astral"
 git = "https://github.com/formal-phylogenetics/lean4-astral"
 rev = "c11115348625d6d5ef6ddac4ccaf24526cc93424"
 
+# Allman, Degnan, Rhodes 2011: the unrooted gene trees on four taxa, at the commit that lean4-astral
+# requires.
+[[require]]
+name = "Allman2011"
+git = "https://github.com/formal-phylogenetics/lean4-allman2011"
+rev = "d4ada2c6cbbb5b8629eb9740dc5d5a9984a06a78"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"

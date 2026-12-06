@@ -14,6 +14,7 @@ import all AstralII.Background.Theorem1
 import all AstralII.Background.Tripartitions
 import all AstralII.Bridge
 import all AstralII.Defs
+import all AstralII.External.Allman2011.FourTaxa
 import all AstralII.External.Mirarab2014.Theorems
 import all AstralII.External.Mirarab2014.Tripartitions
 import all AstralII.Method.Additions
@@ -295,7 +296,9 @@ meta def externalResults : List (String × Name) :=
    ("Mirarab et al. 2014, Thm 1 time", ``External.Mirarab2014.theorem1_time),
    ("Mirarab et al. 2014, unique max", ``External.Mirarab2014.unique_max),
    ("Mirarab et al. 2014, gene tree", ``External.Mirarab2014.gene_tree_eq),
-   ("Mirarab et al. 2014, Thm 2", ``External.Mirarab2014.theorem2_default)]
+   ("Mirarab et al. 2014, Thm 2", ``External.Mirarab2014.theorem2_default),
+   ("Mirarab et al. 2014, quartets", ``External.Mirarab2014.quartet_prob_lt),
+   ("Allman et al. 2011, four taxa", ``External.Allman2011.four_taxon_probs)]
 
 /-- The numbered results of the paper, in the order of the paper. -/
 meta def paperResults : List (String × Name) :=

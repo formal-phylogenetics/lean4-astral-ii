@@ -24,11 +24,11 @@ optimal solution of MQSST (`External.Mirarab2014.theorem1`).
   surely.)
 * Statistical consistency is as in ASTRAL-I (`Astral.theorem2_default`): the probability that ASTRAL
   returns the unrooted species tree, whatever its rule for breaking ties, tends to one.
-* The rooted species tree is binary, as in lean4-astral's formalization of ASTRAL-I's Theorem 2,
-  whose steps the proof uses. Some hypothesis of this kind is needed: ASTRAL returns binary trees,
-  so it cannot return a species tree whose unrooted tree is not binary. The hypothesis is stronger
-  than that: it also excludes a rooted species tree whose root has three children and whose unrooted
-  tree is binary, for which consistency also holds but is not proved here.
+* The unrooted species tree is binary: the rooted species tree is binary, or its root has three
+  children and every other cluster of two taxa or more has two. ASTRAL returns binary trees, so it never returns a species
+  tree whose unrooted tree is not binary (`returns_isBinaryTree`), and the hypothesis cannot be
+  weakened. The steps of ASTRAL-I's proof hold for these species trees
+  (`External.Mirarab2014.unique_max`, `External.Mirarab2014.gene_tree_eq`).
 -/
 
 @[expose] public noncomputable section
@@ -41,8 +41,8 @@ open scoped Classical
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
 /-- **ASTRAL returns binary trees** (`thm1:binary`). Every tree that ASTRAL can return is binary: a
-species tree whose unrooted tree is not binary is never returned, so Theorems 1 and 3 need a binary
-species tree. -/
+species tree whose unrooted tree is not binary is never returned, so Theorems 1 and 3 need a species
+tree whose unrooted tree is binary. -/
 theorem returns_isBinaryTree {k : ℕ} {𝒯 : Fin k → Finset (Finset X)}
     {𝒳 : Finset (Finset (Finset X))} {T : Finset (Finset X)} (h : Returns 𝒯 𝒳 T) :
     IsBinaryTree T := by
@@ -50,19 +50,17 @@ theorem returns_isBinaryTree {k : ℕ} {𝒯 : Fin k → Finset (Finset X)}
   rw [← hall _ ⟨R, hR, rfl⟩]
   exact hR.spec.1.isBinaryTree_unroot
 
-/-- **Theorem 1** (`thm1`, Section 2). Under the multispecies coalescent on a binary species tree,
-ASTRAL run with any sets of bipartitions `X` that contain the bipartitions `X₀` of the input gene
-trees is statistically consistent: the probability that it returns the unrooted species tree tends
-to one as the number of gene trees grows. -/
-theorem theorem1 {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {G : ℕ → Ω → Finset (Finset X)}
+/-- **Theorem 1** (`thm1`, Section 2). Under the multispecies coalescent on a species tree whose
+unrooted tree is binary, ASTRAL run with any sets of bipartitions `X` that contain the bipartitions
+`X₀` of the input gene trees is statistically consistent: the probability that it returns the
+unrooted species tree tends to one as the number of gene trees grows. -/
+theorem theorem1 {σ : SpeciesTree X} (hσ : IsBinaryTree (unroot σ.clusters)) {Ω : Type*}
+    [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {G : ℕ → Ω → Finset (Finset X)}
     (hG : IsMSCSample σ P G) (𝒳 : ℕ → Ω → Finset (Finset (Finset X)))
     (h𝒳 : ∀ᵐ ω ∂P, ∀ k, ∀ b ∈ 𝒳 k ω, IsBipartition b)
     (h₀ : ∀ k ω, defaultBipartitions (geneTrees G k ω) ⊆ 𝒳 k ω) :
     Tendsto (fun k => P {ω | Returns (geneTrees G k ω) (𝒳 k ω) (unroot σ.clusters)}) atTop
       (𝓝 1) := by
-  have hTs : IsBinaryTree (unroot σ.clusters) :=
-    isBinaryTree_iff.2 ⟨σ.clusters, ⟨σ.isHierarchy, hσ⟩, rfl⟩
   have hgene := External.Mirarab2014.gene_tree_eq hσ hG
   refine tendsto_measure_of_ae_eventually ?_
   filter_upwards [(External.Mirarab2014.unique_max hσ hG).1, hgene.1, h𝒳] with ω hω hω' h𝒳ω
@@ -71,12 +69,12 @@ theorem theorem1 {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : Type*} [Measurab
   have hdraw : DrawsFrom (unroot σ.clusters) (𝒳 k ω) := fun A hA =>
     h₀ k ω (hgene.2.2 k ω hk' A hA)
   -- ASTRAL with `X` returns an optimal solution of MQSST, and the species tree is the only one
-  obtain ⟨hex, hopt⟩ := External.Mirarab2014.theorem1 (geneTrees G k ω) (h𝒳ω k) ⟨_, hTs, hdraw⟩
+  obtain ⟨hex, hopt⟩ := External.Mirarab2014.theorem1 (geneTrees G k ω) (h𝒳ω k) ⟨_, hσ, hdraw⟩
   refine ⟨hex, fun T hT => ?_⟩
   by_contra hne
   have hO := hopt T hT
   have hlt := hk T hO.isBinaryTree hne
-  have hle := hO.le _ hTs hdraw
+  have hle := hO.le _ hσ hdraw
   linarith
 
 end AstralII

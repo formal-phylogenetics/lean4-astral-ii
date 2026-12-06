@@ -68,8 +68,6 @@ def toRoot (σ : SpeciesTree X) : Phylogenetics.SpeciesTree X where
 
 @[simp] theorem toRoot_length (σ : SpeciesTree X) : σ.toRoot.length = σ.length := rfl
 
-theorem isBinary_toRoot (σ : SpeciesTree X) : σ.toRoot.IsBinary ↔ σ.IsBinary := Iff.rfl
-
 theorem rootedDist_toRoot (σ : SpeciesTree X) (s : L → X) :
     σ.toRoot.rootedDist s = σ.rootedDist s :=
   funext fun G => (forestDist_eq σ.clusters σ.length s univ G).symm

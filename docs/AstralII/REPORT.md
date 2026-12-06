@@ -22,11 +22,14 @@ Status of the formalization:
   - Section 3.3 and Fig. S14b: the nodes to which resolved and unresolved quartets map, Eq. (3), the
     weights from gene trees with polytomies, and the running time;
   - Section 3.4: Theorem 3; and the remark of Section 5.1.2 on the search space.
-- The results of ASTRAL-I (Mirarab et al. 2014) that the proofs use are proved in
+- The results of ASTRAL-I (Mirarab et al. 2014) that the proofs use are restated in
+  [`AstralII/External/Mirarab2014`](../../AstralII/External/Mirarab2014) and proved from
   [lean4-astral](https://github.com/formal-phylogenetics/lean4-astral), which this repository
-  requires at commit `c111153`; they are restated in
-  [`AstralII/External/Mirarab2014`](../../AstralII/External/Mirarab2014) and proved there
-  from its theorems (Section 2).
+  requires at commit `c111153`: by its theorems, and, for the two steps of ASTRAL-I's Theorem 2,
+  which ASTRAL-II's Theorem 1 needs for more species trees than lean4-astral covers, by its argument
+  from its lemmas, with the four-taxon probabilities of Allman, Degnan, Rhodes 2011 from
+  [lean4-allman2011](https://github.com/formal-phylogenetics/lean4-allman2011)
+  ([`AstralII/External/Allman2011`](../../AstralII/External/Allman2011)) (Section 2).
 - `lake build` succeeds with no `sorry` outside the Challenge's statements, no `axiom` and no
   `native_decide`; [`scripts/Audit.lean`](../../scripts/Audit.lean) checks that every declaration of
   the library depends only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound), and lists what each
@@ -35,8 +38,8 @@ Status of the formalization:
   [`palomar/AstralII/Challenge.lean`](../../palomar/AstralII/Challenge.lean) and proved in
   [`palomar/AstralII/Solution.lean`](../../palomar/AstralII/Solution.lean); Comparator accepts the
   Solution under the Lean and NanoDa kernels.
-- Statements: Theorems 1 and 3 hold for a binary species tree only, and the formalization assumes a
-  binary rooted species tree (E2). Theorem 2 and the other running times count the search over a
+- Statements: Theorems 1 and 3 hold exactly for the species trees whose unrooted tree is binary, and
+  are proved for all of them (E2). Theorem 2 and the other running times count the search over a
   given set `X`, as the paper's argument does; the heuristics that build `X` are not counted
   (Sections 6 and 9). The description of Eq. (1) (E1), the claim that Algorithm 2 computes the
   similarity (E3) and the worst case of Section 3.3 (E5) are refuted in Lean; the formulas, the
@@ -51,7 +54,7 @@ Status of the formalization:
 | --- | --- |
 | Errors | E1: Eq. (1) is not "the number of quartets shared by `T` and `T'`" (inherited from ASTRAL-I's supplement). E3: Algorithm 2 as printed does not compute the similarity it is meant to compute, and depends on the rooting of the gene trees; ASTRAL's code had fixed this before the paper. |
 | Imprecisions | E5: the worst case of Section 3.3 is not "a polytomy with `d = n/2`" but the star tree; the bound `O(n³k\|X\|²)` holds. |
-| Missing hypotheses | E2: Theorems 1 and 3 need a binary species tree (Section 4). |
+| Missing hypotheses | E2: Theorems 1 and 3 need a species tree whose unrooted tree is binary (Section 4). |
 | Inconsistencies | E4: Algorithm 3 builds pectinate trees from the first nine random samples, Section 3.2.2 says the first ten. |
 | Typos | E6: "similarly" for "similarity"; "frequency above a given threshold" for "at least"; Table S3's description of `sortBy` exchanges its arguments. |
 | Redundant hypotheses | None; several results hold beyond the paper's setting (Section 5). |
@@ -61,10 +64,11 @@ Status of the formalization:
 
 ### Proved in `External/`
 
-Every result below is ASTRAL-I's (S. Mirarab, R. Reaz, Md. S. Bayzid, T. Zimmermann, M. S. Swenson,
+The results below are ASTRAL-I's (S. Mirarab, R. Reaz, Md. S. Bayzid, T. Zimmermann, M. S. Swenson,
 T. Warnow, *ASTRAL: genome-scale coalescent-based species tree estimation*, Bioinformatics 30(17)
-(2014) i541-i548). lean4-astral formalizes that paper by its own arguments; each statement in
-`External/` is proved by the lean4-astral theorem named in the last column.
+(2014) i541-i548), and, for its Theorem 2, one of Allman, Degnan, Rhodes 2011. lean4-astral and
+lean4-allman2011 formalize those papers by their own arguments; each statement in `External/` is
+proved by the theorem, or the argument, named in the last column.
 
 | Result | Where the paper uses it | Theorem in `External/` | Argument |
 | --- | --- | --- | --- |
@@ -72,14 +76,21 @@ T. Warnow, *ASTRAL: genome-scale coalescent-based species tree estimation*, Bioi
 | Section 2: the quartet trees of a node number `F(a, b, c) = abc(a + b + c - 3)/2` | Section 2, `F` | [`External.Mirarab2014.two_mul_F`](../../AstralII/External/Mirarab2014/Tripartitions.lean#L54) | [`Astral.two_mul_F`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Tripartitions.lean#L310) |
 | Supplement: what `QI` counts, and a counterexample to its description | Eq. (1) | [`External.Mirarab2014.qi_eq_card`](../../AstralII/External/Mirarab2014/Tripartitions.lean#L61), [`External.Mirarab2014.qi_ne_card_anchoredAt_both`](../../AstralII/External/Mirarab2014/Tripartitions.lean#L73) | [`Astral.qi_eq_card`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Weights.lean#L600), [`Astral.qi_ne_card_anchoredAt_both`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Weights.lean#L638) |
 | Supplement: the weight `W(N) = Σ_g Σ_M QI(N, M)` for binary gene trees | Eq. (2); Algorithm 1 | [`External.Mirarab2014.supp_W`](../../AstralII/External/Mirarab2014/Tripartitions.lean#L82) | [`Astral.supp_W`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Weights.lean#L749) |
-| Section 2: what the recursion computes | `V(A)` | [`External.Mirarab2014.astralValue_eq_sup_nodeCount`](../../AstralII/External/Mirarab2014/Theorems.lean#L36) | [`Astral.astralValue_eq_sup_nodeCount`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Recursion.lean#L655) |
-| Theorem 1: ASTRAL solves MQSST | Theorem 1; Section 3.3 | [`External.Mirarab2014.theorem1`](../../AstralII/External/Mirarab2014/Theorems.lean#L57) | [`Astral.theorem1`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem1.lean#L38) |
-| Supplement, Theorem 1 and Theorem 1's running time | the running times | [`External.Mirarab2014.supp_theorem1`](../../AstralII/External/Mirarab2014/Theorems.lean#L66), [`External.Mirarab2014.theorem1_time`](../../AstralII/External/Mirarab2014/Theorems.lean#L77) | [`Astral.supp_theorem1`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/RunningTime.lean#L158), [`Astral.theorem1_time`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/RunningTime.lean#L277) |
-| Theorem 2: consistency in default mode, and the two steps of its proof | Theorem 1 | [`External.Mirarab2014.theorem2_default`](../../AstralII/External/Mirarab2014/Theorems.lean#L110), [`External.Mirarab2014.unique_max`](../../AstralII/External/Mirarab2014/Theorems.lean#L85), [`External.Mirarab2014.gene_tree_eq`](../../AstralII/External/Mirarab2014/Theorems.lean#L98) | [`Astral.theorem2_default`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L356), [`Astral.unique_max`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L297), [`Astral.gene_tree_eq`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L316) |
+| Section 2: what the recursion computes | `V(A)` | [`External.Mirarab2014.astralValue_eq_sup_nodeCount`](../../AstralII/External/Mirarab2014/Theorems.lean#L58) | [`Astral.astralValue_eq_sup_nodeCount`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Recursion.lean#L655) |
+| Theorem 1: ASTRAL solves MQSST | Theorem 1; Section 3.3 | [`External.Mirarab2014.theorem1`](../../AstralII/External/Mirarab2014/Theorems.lean#L79) | [`Astral.theorem1`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem1.lean#L38) |
+| Supplement, Theorem 1 and Theorem 1's running time | the running times | [`External.Mirarab2014.supp_theorem1`](../../AstralII/External/Mirarab2014/Theorems.lean#L88), [`External.Mirarab2014.theorem1_time`](../../AstralII/External/Mirarab2014/Theorems.lean#L99) | [`Astral.supp_theorem1`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/RunningTime.lean#L158), [`Astral.theorem1_time`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/RunningTime.lean#L277) |
+| Theorem 2: consistency in default mode, and the two steps of its proof, for every species tree whose unrooted tree is binary | Theorem 1 | [`External.Mirarab2014.theorem2_default`](../../AstralII/External/Mirarab2014/Theorems.lean#L303), [`External.Mirarab2014.unique_max`](../../AstralII/External/Mirarab2014/Theorems.lean#L267), [`External.Mirarab2014.gene_tree_eq`](../../AstralII/External/Mirarab2014/Theorems.lean#L286) | ASTRAL-I's argument, as lean4-astral formalizes it for a binary rooted species tree ([`Astral.unique_max`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L297), [`Astral.gene_tree_eq`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L316)), from its lemmas; the four-taxon comparison from the next row ([`External.Mirarab2014.quartet_prob_lt`](../../AstralII/External/Mirarab2014/Theorems.lean#L130)), and the matching gene tree from the positive probability of every binary rooted gene tree ([`Phylogenetics.geneTreeDist_pos`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/NMSC/Basic.lean#L75)) |
+| Allman, Degnan, Rhodes 2011, Section 4.1, and Section 5 before Proposition 11 (the computation behind its case of Proposition 3): the unrooted gene trees on four taxa have probabilities `1 - (2/3)e^{-t}` and `(1/3)e^{-t}` whenever the species tree's unrooted tree on them is resolved, the species tree being binary or not | the four-taxon comparison of Theorem 2, for a species tree whose root has three children | [`External.Allman2011.four_taxon_probs`](../../AstralII/External/Allman2011/FourTaxa.lean#L33) | [`Allman2011.n4_unrootedDist_of_mem`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/d4ada2c6cbbb5b8629eb9740dc5d5a9984a06a78/Allman2011/Nonbinary/FourTaxa.lean#L186), [`Allman2011.n4_unrootedDist_of_ne`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/d4ada2c6cbbb5b8629eb9740dc5d5a9984a06a78/Allman2011/Nonbinary/FourTaxa.lean#L198) |
 
 Theorem 1 of ASTRAL-II uses more than the statement of ASTRAL-I's Theorem 2: its proof, rerun with a
-larger set of bipartitions. The formal proof takes the two steps of that proof from lean4-astral and
-reruns the rest (Section 7).
+larger set of bipartitions. The formal proof takes the two steps of that proof from `External/` and
+reruns the rest (Section 7). lean4-astral proves the two steps for a binary rooted species tree. A
+species tree whose root has three children and whose unrooted tree is binary needs them too, and its
+restriction to four taxa may be the nonbinary rooted tree `((a,b),c,d)`, outside lean4-astral's form
+of the four-taxon comparison ([`External.Degnan2013.unrootedDist_lt_matching`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/External/Degnan2013/FourTaxa.lean#L117), for binary species
+trees). The steps are therefore proved in `External/` by the same argument, with the four-taxon
+probabilities of Allman, Degnan and Rhodes for every species tree whose unrooted tree on the four
+taxa is resolved, binary as a rooted tree or not.
 
 ### Standard facts used without citation
 
@@ -96,7 +107,7 @@ reruns the rest (Section 7).
 
 | Cited result | Where | Verdict |
 | --- | --- | --- |
-| ASTRAL-I's proof of consistency in default mode | Theorem 1 | Correct: the proof uses only that `X` contains the bipartitions of the gene trees, given a binary species tree (E2). |
+| ASTRAL-I's proof of consistency in default mode | Theorem 1 | Correct: the proof uses only that `X` contains the bipartitions of the gene trees, given a species tree whose unrooted tree is binary (E2). |
 | ASTRAL-I's formula for `QI` and the weights | Eqs. (1), (2) | The formulas are correct; their description is not (E1). |
 | ASTRAL-I's recursion and the score from the nodes | Section 2 | Correct. |
 | ASTRAL-I's running time | Abstract, Section 3.1 | Correct. |
@@ -128,17 +139,17 @@ quartet tree of each binary gene tree once (`eq2`), and the score is half the su
 of the species tree ([`wq_half`](../../AstralII/Background/Score.lean#L72), [`wq_half_score`](../../AstralII/Background/Score.lean#L96)). The description is wrong; the formula and the
 algorithm are right.
 
-### E2. Theorem 1 (Section 2) and Theorem 3 (Section 3.4): a binary species tree
+### E2. Theorem 1 (Section 2) and Theorem 3 (Section 3.4): a species tree whose unrooted tree is binary
 
 Neither theorem names the species tree's shape. ASTRAL returns binary trees only
 ([`returns_isBinaryTree`](../../AstralII/Background/Theorem1.lean#L46)): a species tree whose unrooted tree is not binary is never returned, so the
 probability of returning it is `0`, and both theorems fail for it. What holds for such a species
 tree is consistency up to resolution: ASTRAL's optimum is a binary resolution of it with probability
-tending to one (Section 10). ASTRAL-I's Theorem 2 needs the
-same hypothesis (lean4-astral, its E6). The formalization assumes a binary rooted
-species tree, as lean4-astral's Theorem 2 does: this also leaves out rooted species trees whose root
-has three children and whose unrooted tree is binary, to which the counterexample does not apply and
-which the formalization does not cover (Sections 6 and 11).
+tending to one (Section 10). ASTRAL-I's Theorem 2 needs the same hypothesis; lean4-astral (its E6)
+assumes a binary rooted species tree. The formalization proves both theorems for every species tree
+whose unrooted tree is binary, the hypothesis that the counterexample calls for: a binary rooted
+species tree, or one whose root has three children and whose every other cluster of two taxa or
+more has two children.
 
 ### E3. Section 3.2.1 and Algorithm 2: the similarity matrix
 
@@ -218,7 +229,7 @@ already costs order `n³` ([`poly_worst`](../../AstralII/Method/Polytomies.lean#
 
 | Where | Missing hypothesis | Counterexample without it | In the formalization |
 | --- | --- | --- | --- |
-| Theorems 1 and 3 | a binary species tree (E2) | any species tree whose unrooted tree is not binary: ASTRAL never returns it ([`returns_isBinaryTree`](../../AstralII/Background/Theorem1.lean#L46)) | a binary rooted species tree, `σ.IsBinary` |
+| Theorems 1 and 3 | a species tree whose unrooted tree is binary (E2) | any species tree whose unrooted tree is not binary: ASTRAL never returns it ([`returns_isBinaryTree`](../../AstralII/Background/Theorem1.lean#L46)) | `IsBinaryTree (unroot σ.clusters)` |
 
 ## 5. Redundant hypotheses
 
@@ -252,7 +263,9 @@ the paper's setting, and are proved there:
   that the probability that the method returns the unrooted species tree, whatever its rule for
   breaking ties, tends to one. The set `X` may depend on the sample and on any other randomness (a
   family `𝒳 k ω`); Theorem 1 asks that it contain `X₀` and consist of bipartitions almost surely.
-- **The species tree.** It is a binary rooted species tree, as in lean4-astral (E2).
+- **The species tree.** It is a rooted species tree whose unrooted tree is binary (E2). lean4-astral's
+  Theorem 2 assumes a binary rooted species tree; ASTRAL-II's Theorems 1 and 3 do not need it
+  (Section 2).
 - **The heuristics.** They are random and break ties arbitrarily, so each is a relation that holds of
   every result some run can give: the greedy consensus ([`AstralII.IsGreedyConsensus`](../../AstralII/Method/Consensus.lean#L77), with any sorted order of
   the bipartitions and any binary resolution when its polytomies are "randomly resolved"), UPGMA
@@ -290,7 +303,8 @@ the paper's setting, and are proved there:
 Every formal proof follows the paper's argument, except the running time with polytomies, where the
 paper's error forces a departure. Theorem 1's proof is ASTRAL-I's proof of consistency in default
 mode, as lean4-astral formalizes it, with `X` in place of the bipartitions of the gene trees: the
-paper's own argument. Section 3.3's weights are proved by ASTRAL-I's argument for binary gene trees
+paper's own argument. Its two steps are proved for every species tree whose unrooted tree is binary
+(Section 2). Section 3.3's weights are proved by ASTRAL-I's argument for binary gene trees
 run at nodes of any degree, through the two facts that the paper cites ([`poly_two_nodes`](../../AstralII/Method/Polytomies.lean#L142),
 [`poly_selection`](../../AstralII/Method/Polytomies.lean#L250)).
 
@@ -321,19 +335,19 @@ Generated from [`scripts/Audit.lean`](../../scripts/Audit.lean). Every result de
 | `F` | [`F_closed_form`](../../AstralII/Background/Tripartitions.lean#L299) | [`External.Mirarab2014.two_mul_F`](../../AstralII/External/Mirarab2014/Tripartitions.lean#L54) |
 | Eq. (2) | `eq2` | [`External.Mirarab2014.supp_W`](../../AstralII/External/Mirarab2014/Tripartitions.lean#L82) |
 | The score from the nodes | [`wq_half`](../../AstralII/Background/Score.lean#L72), [`wq_half_score`](../../AstralII/Background/Score.lean#L96) | [`External.Mirarab2014.lemma1`](../../AstralII/External/Mirarab2014/Tripartitions.lean#L35), [`External.Mirarab2014.supp_W`](../../AstralII/External/Mirarab2014/Tripartitions.lean#L82) |
-| `X'`, the recursion, `V(A)`, the bipartitions of the tree | [`mem_sides_iff`](../../AstralII/Background/Score.lean#L116), [`dp_recursion`](../../AstralII/Background/Score.lean#L133), `dp`, [`dp_restricted`](../../AstralII/Background/Score.lean#L154) | [`External.Mirarab2014.astralValue_eq_sup_nodeCount`](../../AstralII/External/Mirarab2014/Theorems.lean#L36) |
+| `X'`, the recursion, `V(A)`, the bipartitions of the tree | [`mem_sides_iff`](../../AstralII/Background/Score.lean#L116), [`dp_recursion`](../../AstralII/Background/Score.lean#L133), `dp`, [`dp_restricted`](../../AstralII/Background/Score.lean#L154) | [`External.Mirarab2014.astralValue_eq_sup_nodeCount`](../../AstralII/External/Mirarab2014/Theorems.lean#L58) |
 | ASTRAL returns binary trees | [`returns_isBinaryTree`](../../AstralII/Background/Theorem1.lean#L46) | none |
-| Theorem 1 | [`AstralII.theorem1`](../../AstralII/Background/Theorem1.lean#L57) | [`External.Mirarab2014.theorem1`](../../AstralII/External/Mirarab2014/Theorems.lean#L57), [`External.Mirarab2014.unique_max`](../../AstralII/External/Mirarab2014/Theorems.lean#L85), [`External.Mirarab2014.gene_tree_eq`](../../AstralII/External/Mirarab2014/Theorems.lean#L98) |
-| The number of tripartitions; ASTRAL-I's weights | [`tripartitions_count`](../../AstralII/Method/RunningTime.lean#L71), [`astral1_weight_time`](../../AstralII/Method/RunningTime.lean#L81) | [`External.Mirarab2014.supp_theorem1`](../../AstralII/External/Mirarab2014/Theorems.lean#L66) |
+| Theorem 1 | [`AstralII.theorem1`](../../AstralII/Background/Theorem1.lean#L57) | [`External.Mirarab2014.theorem1`](../../AstralII/External/Mirarab2014/Theorems.lean#L79), [`External.Mirarab2014.unique_max`](../../AstralII/External/Mirarab2014/Theorems.lean#L267), [`External.Mirarab2014.gene_tree_eq`](../../AstralII/External/Mirarab2014/Theorems.lean#L286) |
+| The number of tripartitions; ASTRAL-I's weights | [`tripartitions_count`](../../AstralII/Method/RunningTime.lean#L71), [`astral1_weight_time`](../../AstralII/Method/RunningTime.lean#L81) | [`External.Mirarab2014.supp_theorem1`](../../AstralII/External/Mirarab2014/Theorems.lean#L88) |
 | Algorithm 1 | [`foldl_weightStep_postOrder`](../../AstralII/Method/Weight.lean#L114), [`alg1`](../../AstralII/Method/Weight.lean#L290), [`AstralII.alg1_sum`](../../AstralII/Method/Weight.lean#L368), [`length_postOrder`](../../AstralII/Method/Weight.lean#L393) | none |
 | WEIGHT and the weight of the tripartition | [`alg1_sum_weight`](../../AstralII/Method/Weight.lean#L376) | [`External.Mirarab2014.supp_W`](../../AstralII/External/Mirarab2014/Tripartitions.lean#L82) |
-| Theorem 2, the factor `n`, the abstract | [`AstralII.theorem2`](../../AstralII/Method/RunningTime.lean#L97), [`intro_factor`](../../AstralII/Method/RunningTime.lean#L135), [`abs_time`](../../AstralII/Method/RunningTime.lean#L153) | [`External.Mirarab2014.supp_theorem1`](../../AstralII/External/Mirarab2014/Theorems.lean#L66), [`External.Mirarab2014.theorem1_time`](../../AstralII/External/Mirarab2014/Theorems.lean#L77) |
+| Theorem 2, the factor `n`, the abstract | [`AstralII.theorem2`](../../AstralII/Method/RunningTime.lean#L97), [`intro_factor`](../../AstralII/Method/RunningTime.lean#L135), [`abs_time`](../../AstralII/Method/RunningTime.lean#L153) | [`External.Mirarab2014.supp_theorem1`](../../AstralII/External/Mirarab2014/Theorems.lean#L88), [`External.Mirarab2014.theorem1_time`](../../AstralII/External/Mirarab2014/Theorems.lean#L99) |
 | Algorithm 2 | [`alg2_once`](../../AstralII/Method/Similarity.lean#L161), [`alg2_time`](../../AstralII/Method/Similarity.lean#L186), [`alg2`](../../AstralII/Method/Similarity.lean#L387), [`alg2_le`](../../AstralII/Method/Similarity.lean#L431), [`alg2_counterexample`](../../AstralII/Method/Similarity.lean#L462) | none |
 | The heuristics | [`greedy`](../../AstralII/Method/Consensus.lean#L202), [`greedy_resolved`](../../AstralII/Method/Consensus.lean#L230), [`upgma`](../../AstralII/Method/Upgma.lean#L235), [`resolve_compatible`](../../AstralII/Method/Resolve.lean#L75), [`resolveNode_isResolutionOf`](../../AstralII/Method/Resolve.lean#L125), [`resolveNode_restrict`](../../AstralII/Method/Resolve.lean#L212), [`AstralII.pectinate_example`](../../AstralII/Method/Resolve.lean#L284), [`addedTree_isUnrootedTree`](../../AstralII/Method/Additions.lean#L176) | none |
 | Section 3.3 | [`poly_two_nodes`](../../AstralII/Method/Polytomies.lean#L142), [`poly_one_node`](../../AstralII/Method/Polytomies.lean#L178), [`resolved_iff_two_nodes`](../../AstralII/Method/Polytomies.lean#L221), [`poly_selection`](../../AstralII/Method/Polytomies.lean#L250), `eq3`, [`qiNode_eq_sum_powersetCard`](../../AstralII/Method/Polytomies.lean#L349), [`AstralII.poly_intact`](../../AstralII/Method/Polytomies.lean#L506), [`supp_S14b`](../../AstralII/Method/Polytomies.lean#L533), [`supp_S14b_unresolved`](../../AstralII/Method/Polytomies.lean#L556) | [`External.Mirarab2014.lemma1`](../../AstralII/External/Mirarab2014/Tripartitions.lean#L35) |
-| Polytomies, ASTRAL-II solves MQSST | [`poly_astral`](../../AstralII/Method/Consistency.lean#L79) | [`External.Mirarab2014.lemma1`](../../AstralII/External/Mirarab2014/Tripartitions.lean#L35), [`External.Mirarab2014.theorem1`](../../AstralII/External/Mirarab2014/Theorems.lean#L57) |
+| Polytomies, ASTRAL-II solves MQSST | [`poly_astral`](../../AstralII/Method/Consistency.lean#L79) | [`External.Mirarab2014.lemma1`](../../AstralII/External/Mirarab2014/Tripartitions.lean#L35), [`External.Mirarab2014.theorem1`](../../AstralII/External/Mirarab2014/Theorems.lean#L79) |
 | The running time with polytomies | [`poly_time`](../../AstralII/Method/Polytomies.lean#L728), [`poly_worst`](../../AstralII/Method/Polytomies.lean#L796), [`poly_worst_strict`](../../AstralII/Method/Polytomies.lean#L811) | none |
-| Binary gene trees; Theorem 3; the search space | [`msc_binary`](../../AstralII/Method/Consistency.lean#L47), [`AstralII.theorem3`](../../AstralII/Method/Consistency.lean#L57), [`search_space`](../../AstralII/Method/Consistency.lean#L92) | [`External.Mirarab2014.theorem1`](../../AstralII/External/Mirarab2014/Theorems.lean#L57), [`External.Mirarab2014.unique_max`](../../AstralII/External/Mirarab2014/Theorems.lean#L85), [`External.Mirarab2014.gene_tree_eq`](../../AstralII/External/Mirarab2014/Theorems.lean#L98) |
+| Binary gene trees; Theorem 3; the search space | [`msc_binary`](../../AstralII/Method/Consistency.lean#L47), [`AstralII.theorem3`](../../AstralII/Method/Consistency.lean#L57), [`search_space`](../../AstralII/Method/Consistency.lean#L92) | [`External.Mirarab2014.theorem1`](../../AstralII/External/Mirarab2014/Theorems.lean#L79), [`External.Mirarab2014.unique_max`](../../AstralII/External/Mirarab2014/Theorems.lean#L267), [`External.Mirarab2014.gene_tree_eq`](../../AstralII/External/Mirarab2014/Theorems.lean#L286) |
 
 The route check ([`scripts/route_check.py`](../../scripts/route_check.py),
 [`paper_routes.tsv`](paper_routes.tsv)) confirms that every proof uses the results that the paper's
@@ -471,7 +485,7 @@ preprint is said.
 - The review of S. Mirarab, L. Nakhleh, T. Warnow ([Annu. Rev. Ecol. Evol. Syst. 52 (2021)
   247-268](https://doi.org/10.1146/annurev-ecolsys-012121-095340)) restates Theorem 1 as consistency
   "whenever `X` is guaranteed to have all of the bipartitions from the input gene trees", without the
-  binary species tree (E2).
+  hypothesis on the species tree (E2).
 
 No erratum, later paper or issue of the ASTRAL repository was found that points out E1, E2, E3 or E5
 in the paper.
@@ -530,15 +544,18 @@ in the paper.
 
 ### The formalization
 
-- **Species trees that are not binary.** The formalization proves Theorems 1 and 3 for a binary
-  rooted species tree. A rooted species tree whose root has three children and whose unrooted tree is
-  binary falls between it and the counterexample of E2; the natural route is the four-taxon dominance
-  (lean4-astral's [`Astral.quartet_prob_lt`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Coalescent.lean#L288)) for such a tree, since a quartet whose induced rooted tree
-  has the trichotomy at its root is still resolved in the unrooted tree. For a species tree whose
-  unrooted tree is not binary, the statement to prove is consistency up to resolution (Section 10),
-  for ASTRAL-II's `X`: it needs the gene tree probabilities of a quartet that the species tree leaves
-  unresolved, `1/3` each (Allman, Degnan and Rhodes 2011, Section 5), and, for the constrained search,
-  that `X` contains a binary resolution of the species tree with probability tending to one.
+- **Species trees whose unrooted tree is not binary.** Theorems 1 and 3 fail for them (E2); the
+  statement to prove is consistency up to resolution (Section 10), for ASTRAL-II's `X`: with
+  probability tending to one, every tree that ASTRAL-II returns is a binary resolution of the species
+  tree. Its ingredients are in the formalization or in its requirements: the four-taxon probabilities
+  of a quartet that the species tree resolves, binary as a rooted tree or not
+  ([`External.Allman2011.four_taxon_probs`](../../AstralII/External/Allman2011/FourTaxa.lean#L33)), those of a quartet that it leaves unresolved, `1/3` for each of
+  the three gene tree topologies (Allman, Degnan and Rhodes 2011, Section 5; lean4-allman2011's
+  [`Allman2011.four_unrootedDist_of_star`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/d4ada2c6cbbb5b8629eb9740dc5d5a9984a06a78/Allman2011/Nonbinary/FourTaxa.lean#L210)), and every binary rooted gene tree has positive probability, so that `X₀`,
+  hence `X`, contains the bipartitions of a binary resolution of the species tree with probability
+  tending to one. What remains is the comparison of scores: a binary tree that is not a resolution
+  disagrees with the species tree on a resolved quartet, and loses there a margin linear in the
+  number of genes, against fluctuations of lower order on the unresolved quartets.
 - **Consistency from a weaker hypothesis on `X`.** The proof of Theorem 1 uses `X₀ ⊆ X` only to get
   that `X` contains the species tree's bipartitions with probability tending to one: the formalization
   could state Theorem 1 in that generality, which FASTRAL's theorem uses.
@@ -555,9 +572,11 @@ in the paper.
   ([`card_filter_cherry`](../../AstralII/Method/Similarity.lean#L332)) would fit lean4-phylogenetics; the per-tree weight formula for unrooted gene
   trees ([`card_filter_isAnchoredAt_displays`](../../AstralII/Method/Polytomies.lean#L424)) generalizes lean4-astral's [`Astral.per_tree`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Weights.lean#L648), which is
   stated for binary trees. [`AstralII/Basic/`](../../AstralII/Basic) holds nothing.
-- [`AstralII/External/`](../../AstralII/External) holds only restatements of lean4-astral's theorems; a formalization of
-  ASTRAL-III, which builds on ASTRAL-II, could require this repository for Algorithm 1, the heuristics
-  and Section 3.3.
+- [`AstralII/External/`](../../AstralII/External) holds restatements of the theorems of lean4-astral and lean4-allman2011, and
+  the two steps of ASTRAL-I's Theorem 2 for every species tree whose unrooted tree is binary, which
+  generalize lean4-astral's [`Astral.unique_max`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L297) and [`Astral.gene_tree_eq`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L316) and belong in lean4-astral
+  (lean4-phylogenetics, docs/CONVENTIONS.md, Section 4); a formalization of ASTRAL-III, which builds
+  on ASTRAL-II, could require this repository for Algorithm 1, the heuristics and Section 3.3.
 - The extension of Algorithm 1 to gene trees with polytomies, an algorithm on rooted trees with any
   number of children, would turn the cost of Section 3.3 from a count of Eq. (3)'s terms into the count
   of an algorithm's steps.

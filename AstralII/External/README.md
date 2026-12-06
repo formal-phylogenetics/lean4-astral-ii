@@ -9,5 +9,6 @@ this repository requires, never the paper's library.
 
 A source that another repository of the collection already formalizes (lean4-phylogenetics, a
 hub's library, or the repository of a paper) is not formalized again: its statement here is
-proved from that repository's theorem (lean4-phylogenetics, docs/CONVENTIONS.md, Sections 4
+proved from that repository's theorem, or, where the statement here is more general than that
+theorem, by its argument from its lemmas (lean4-phylogenetics, docs/CONVENTIONS.md, Sections 4
 and 6).

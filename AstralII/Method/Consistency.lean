@@ -28,8 +28,8 @@ multi-species coalescent model, all gene trees are binary. As shown in Theorem 1
   `AstralII.poly_intact`), so its changes to the running time do not change its output.
 * Its set `X` is any set that it can search (`AstralII.IsSearchSpace`), for each number of genes and
   each outcome, with any similarity matrix: the heuristics are random.
-* The rooted species tree is binary, as in Theorem 1 (`AstralII.theorem1`, whose conventions say
-  why, and which cases this leaves out).
+* The unrooted species tree is binary, as in Theorem 1 (`AstralII.theorem1`, whose conventions say
+  why the hypothesis cannot be weakened).
 -/
 
 @[expose] public noncomputable section
@@ -50,12 +50,12 @@ theorem msc_binary {σ : SpeciesTree X} {Ω : Type*} [MeasurableSpace Ω] {P : M
   filter_upwards [ae_isBinaryHierarchy hG] with ω hω i
   exact ⟨hω i, isBinaryTree_iff.2 ⟨_, hω i, rfl⟩⟩
 
-/-- **Theorem 3** (`thm3`, Section 3.4). Under the multispecies coalescent on a binary species tree,
-ASTRAL-II is statistically consistent: whatever sets of bipartitions its heuristics add, with any
-similarity matrices, the probability that it returns the unrooted species tree tends to one as the
-number of gene trees grows. -/
-theorem theorem3 {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {G : ℕ → Ω → Finset (Finset X)}
+/-- **Theorem 3** (`thm3`, Section 3.4). Under the multispecies coalescent on a species tree whose
+unrooted tree is binary, ASTRAL-II is statistically consistent: whatever sets of bipartitions its
+heuristics add, with any similarity matrices, the probability that it returns the unrooted species
+tree tends to one as the number of gene trees grows. -/
+theorem theorem3 {σ : SpeciesTree X} (hσ : IsBinaryTree (unroot σ.clusters)) {Ω : Type*}
+    [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {G : ℕ → Ω → Finset (Finset X)}
     (hG : IsMSCSample σ P G) (S : ℕ → Ω → X → X → ℝ) (𝒳 : ℕ → Ω → Finset (Finset (Finset X)))
     (h𝒳 : ∀ k ω, IsSearchSpace (geneTrees G k ω) (S k ω) (𝒳 k ω)) :
     Tendsto (fun k => P {ω | Returns (geneTrees G k ω) (𝒳 k ω) (unroot σ.clusters)}) atTop

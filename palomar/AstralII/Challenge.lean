@@ -45,7 +45,7 @@ Mathlib. The definitions below and the theorems are in the namespace `AstralIICh
 ## The theorems
 
 * `theorem1` (Theorem 1): with any `𝒳 ⊇ X₀` consisting of bipartitions, ASTRAL is statistically
-  consistent under the multispecies coalescent on a binary rooted species tree.
+  consistent under the multispecies coalescent on a species tree whose unrooted tree is binary.
 * `alg1_sum` (Algorithm 1): summed over the gene trees, `WEIGHT` is the weight of the tripartition.
 * `theorem2` (Theorem 2): ASTRAL-II runs in `O(nk|X|²)` operations, at most `24 n k |X|²`.
 * `poly_intact` (Section 3.3): for gene trees with polytomies, Eq. (3) at their nodes gives the
@@ -163,11 +163,6 @@ def IsBinaryTree (T : Finset (Finset X)) : Prop :=
     ∀ A ∈ H, 2 ≤ A.card → (childClusters H A).card = 2
 
 namespace SpeciesTree
-
-/-- A species tree is binary if every cluster with at least two taxa is the union of two disjoint
-clusters (equivalently, every internal node has exactly two children). -/
-def IsBinary (σ : SpeciesTree X) : Prop :=
-  ∀ A ∈ σ.clusters, 2 ≤ #A → ∃ B ∈ σ.clusters, ∃ C ∈ σ.clusters, Disjoint B C ∧ B ∪ C = A
 
 /-- The distribution of rooted gene trees (topologies, given by their clusters) under the
 multispecies coalescent on `σ`, with lineages sampled according to `s : L → X`. -/
@@ -567,11 +562,11 @@ open scoped Classical
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-/-- **Theorem 1** (Mirarab, Warnow 2015, Section 2). Under the multispecies coalescent on a binary
-species tree, ASTRAL run with sets of bipartitions `𝒳` that contain the bipartitions of the input
-gene trees is statistically consistent. -/
-theorem theorem1 {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {G : ℕ → Ω → Finset (Finset X)}
+/-- **Theorem 1** (Mirarab, Warnow 2015, Section 2). Under the multispecies coalescent on a species
+tree whose unrooted tree is binary, ASTRAL run with sets of bipartitions `𝒳` that contain the
+bipartitions of the input gene trees is statistically consistent. -/
+theorem theorem1 {σ : SpeciesTree X} (hσ : IsBinaryTree (unroot σ.clusters)) {Ω : Type*}
+    [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {G : ℕ → Ω → Finset (Finset X)}
     (hG : IsMSCSample σ P G) (𝒳 : ℕ → Ω → Finset (Finset (Finset X)))
     (h𝒳 : ∀ᵐ ω ∂P, ∀ k, ∀ b ∈ 𝒳 k ω, IsBipartition b)
     (h₀ : ∀ k ω, defaultBipartitions (geneTrees G k ω) ⊆ 𝒳 k ω) :
@@ -606,11 +601,11 @@ theorem poly_intact {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (h𝒯 : ∀ 
       ∑ i, ∑ P ∈ vertices (𝒯 i), (qiNode A₁ A₂ A₃ P : ℝ) := by
   sorry
 
-/-- **Theorem 3** (Mirarab, Warnow 2015, Section 3.4). Under the multispecies coalescent on a binary
-species tree, ASTRAL-II is statistically consistent, whatever its heuristics add to `X`, with any
-similarity matrices. -/
-theorem theorem3 {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {G : ℕ → Ω → Finset (Finset X)}
+/-- **Theorem 3** (Mirarab, Warnow 2015, Section 3.4). Under the multispecies coalescent on a species
+tree whose unrooted tree is binary, ASTRAL-II is statistically consistent, whatever its heuristics
+add to `X`, with any similarity matrices. -/
+theorem theorem3 {σ : SpeciesTree X} (hσ : IsBinaryTree (unroot σ.clusters)) {Ω : Type*}
+    [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {G : ℕ → Ω → Finset (Finset X)}
     (hG : IsMSCSample σ P G) (S : ℕ → Ω → X → X → ℝ) (𝒳 : ℕ → Ω → Finset (Finset (Finset X)))
     (h𝒳 : ∀ k ω, IsSearchSpace (geneTrees G k ω) (S k ω) (𝒳 k ω)) :
     Tendsto (fun k => P {ω | Returns (geneTrees G k ω) (𝒳 k ω) (unroot σ.clusters)}) atTop

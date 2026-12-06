@@ -1,11 +1,13 @@
 # The routes of the proofs of ASTRAL-II (Mirarab, Warnow, Bioinformatics 31(12) 2015, i44-i52, with its Supplementary
-# Material), and of the results of ASTRAL (Mirarab et al. 2014) that they cite: which results each proof uses.
+# Material), and of the results of ASTRAL (Mirarab et al. 2014) and of Allman, Degnan, Rhodes (2011) that they cite:
+# which results each proof uses.
 # Columns: label, environment, the paper proves it (1/0), results used.
 # The paper has no TeX source: the rows are written by hand, from the published text and the supplement. Every label is
 # assigned here and appears in the docstrings of the Lean results. Claims in running text are named after their place
 # (`wq`, `dp`, `alg1`, `poly:`, ...); `supp:` marks the supplement; findings that refute a description are rows of their
-# own (`eq1:shared`, `alg2:counterexample`, `poly:worst`). Rows prefixed `astral:` are results of ASTRAL, proved in
-# lean4-astral, with the labels of its routes file.
+# own (`eq1:shared`, `alg2:counterexample`, `poly:worst`). Rows prefixed `astral:` are results of ASTRAL, and rows
+# prefixed `allman2011:` results of Allman, Degnan, Rhodes 2011, with the labels of the routes files of lean4-astral and
+# lean4-allman2011.
 wq:multiset	claim	0
 wq	definition	0
 tripartition	claim	0
@@ -79,3 +81,5 @@ astral:thm1:time	claim	0
 astral:thm2	theorem	0
 astral:thm2:unique	claim	0
 astral:thm2:gene-tree	claim	0
+astral:thm2:quartet	claim	0
+allman2011:prop:nonbinary	prop	0

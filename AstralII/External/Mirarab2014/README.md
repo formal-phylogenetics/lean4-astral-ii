@@ -9,9 +9,13 @@ ASTRAL-II is a new version of ASTRAL, and its Section 2 recalls ASTRAL-I. The pa
 ASTRAL-I's results below. The repository
 [lean4-astral](https://github.com/formal-phylogenetics/lean4-astral) formalizes ASTRAL-I, and this
 repository requires it (commit `c111153`). Each statement here is in ASTRAL-I's terms, with the
-definitions of lean4-astral and lean4-phylogenetics, and is proved by the corresponding theorem of
-lean4-astral; its docstring carries the label of that theorem's row in lean4-astral's routes file,
-prefixed with `astral:`.
+definitions of lean4-astral and lean4-phylogenetics, and its docstring carries the label of its row
+in lean4-astral's routes file, prefixed with `astral:`. The results on the dynamic program and the
+running time are proved by the corresponding theorems of lean4-astral. Those on consistency are
+proved for every species tree whose unrooted tree is binary, which ASTRAL-II's Theorem 1 needs, where
+lean4-astral assumes a binary rooted species tree: by the same argument, from lean4-astral's lemmas,
+with the four-taxon probabilities of Allman, Degnan, Rhodes 2011 for every species tree whose
+unrooted tree on the four taxa is resolved ([`../Allman2011`](../Allman2011)) and the positive probability of every binary rooted gene tree.
 
 | Statement | ASTRAL-I | Proved by | Used for |
 | --- | --- | --- | --- |
@@ -21,9 +25,9 @@ prefixed with `astral:`.
 | `supp_W` | Supplement: the weight of a tripartition from the nodes of binary gene trees | [`Astral.supp_W`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Weights.lean#L749) | Eq. (2) (`eq2`) |
 | `astralValue_eq_sup_nodeCount` | Section 2: what the recursion computes | [`Astral.astralValue_eq_sup_nodeCount`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Recursion.lean#L655) | `dp` |
 | `final_score` | Section 2: the total support of a rooted binary tree is twice its score | [`Astral.final_score`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Recursion.lean#L730) | stated for reference |
-| [`AstralII.theorem1`](../../Background/Theorem1.lean#L57) | Theorem 1: ASTRAL solves MQSST | [`Astral.theorem1`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem1.lean#L38) | Theorem 1 of ASTRAL-II |
+| [`External.Mirarab2014.theorem1`](Theorems.lean#L79) | Theorem 1: ASTRAL solves MQSST | [`Astral.theorem1`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem1.lean#L38) | Theorem 1 of ASTRAL-II |
 | `supp_theorem1`, `theorem1_time` | Supplement, Theorem 1, and Theorem 1's running time | [`Astral.supp_theorem1`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/RunningTime.lean#L158), [`Astral.theorem1_time`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/RunningTime.lean#L277) | the running times (`astral1:w-time`, `abs:time`) |
-| `unique_max`, `gene_tree_eq`, `theorem2_default` | Theorem 2, its two steps and the default mode | [`Astral.unique_max`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L297), [`Astral.gene_tree_eq`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L316), [`Astral.theorem2_default`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L356) | Theorem 1 of ASTRAL-II |
+| `unique_max`, `gene_tree_eq`, `theorem2_default` | Theorem 2, its two steps and the default mode, for every species tree whose unrooted tree is binary | ASTRAL-I's argument, as in [`Astral.unique_max`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L297), [`Astral.gene_tree_eq`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L316) and [`Astral.theorem2_default`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L356) (for a binary rooted species tree), from lean4-astral's lemmas and [`External.Allman2011.four_taxon_probs`](../Allman2011/FourTaxa.lean) | Theorem 1 of ASTRAL-II |
 
 ASTRAL-II's Theorem 1 reruns the proof of ASTRAL-I's Theorem 2 with a larger set of bipartitions,
 which is why it uses the two steps of that proof rather than its statement.
