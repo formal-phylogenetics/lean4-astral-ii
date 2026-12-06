@@ -10,7 +10,8 @@ version or erratum of the paper was found.
 
 Status of the formalization:
 
-- Every mathematical claim of the paper and of its supplement is stated and proved:
+- Every mathematical claim of the paper and of its supplement is stated, and proved or, for the
+  claims of E1, E3 and E5, refuted:
   - Section 2, which recalls ASTRAL-I: the weighted quartet (WQ) score, tripartitions and the quartet
     trees of a node, Eqs. (1) and (2), the score from the nodes, the dynamic program, and Theorem 1;
   - Section 3.1: Algorithm 1, its stack invariant and its value, its number of steps, Theorem 2 and
@@ -25,7 +26,7 @@ Status of the formalization:
   [lean4-astral](https://github.com/formal-phylogenetics/lean4-astral), which this repository
   requires at commit `c111153`; they are restated in
   [`AstralII/External/Mirarab2014`](../../AstralII/External/Mirarab2014) and proved there
-  from its theorems (Section 2). Nothing is assumed.
+  from its theorems (Section 2).
 - `lake build` succeeds with no `sorry` outside the Challenge's statements, no `axiom` and no
   `native_decide`; [`scripts/Audit.lean`](../../scripts/Audit.lean) checks that every declaration of
   the library depends only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound), and lists what each
@@ -35,21 +36,25 @@ Status of the formalization:
   [`palomar/AstralII/Solution.lean`](../../palomar/AstralII/Solution.lean); Comparator accepts the
   Solution under the Lean and NanoDa kernels.
 - Statements: Theorems 1 and 3 hold for a binary species tree only, and the formalization assumes a
-  binary rooted species tree (E2). The description of Eq. (1) (E1), the claim that Algorithm 2
-  computes the similarity (E3) and the worst case of Section 3.3 (E5) are refuted in Lean; the
-  formulas, the algorithm's actual value and the running time are proved.
-- Every formal proof follows the paper's argument but one: the running time with polytomies, whose
-  paper's step goes through the worst case that E5 refutes (Section 7). The route check records two
+  binary rooted species tree (E2). Theorem 2 and the other running times count the search over a
+  given set `X`, as the paper's argument does; the heuristics that build `X` are not counted
+  (Sections 6 and 9). The description of Eq. (1) (E1), the claim that Algorithm 2 computes the
+  similarity (E3) and the worst case of Section 3.3 (E5) are refuted in Lean; the formulas, the
+  algorithm's actual value and the running time are proved.
+- Every formal proof follows the paper's argument except the running time with polytomies, whose
+  paper's step goes through the worst case that E5 refutes (Section 7). The route check records the
   uses of results that the paper leaves implicit.
 
 ## 1. Summary
 
 | Kind | Findings |
 | --- | --- |
-| Errors | E1: Eq. (1) is not "the number of quartets shared by `T` and `T'`" (inherited from ASTRAL-I's supplement). E3: Algorithm 2 as printed does not compute the similarity it is meant to compute, and depends on the rooting of the gene trees; ASTRAL's code had fixed this before the paper. E5: the worst case of Section 3.3 is not "a polytomy with `d = n/2`" but the star tree; the bound `O(n³k\|X\|²)` holds. |
-| Missing hypotheses | E2: Theorems 1 and 3 need a binary species tree. Theorem 2 needs at least one gene tree (Section 4). |
+| Errors | E1: Eq. (1) is not "the number of quartets shared by `T` and `T'`" (inherited from ASTRAL-I's supplement). E3: Algorithm 2 as printed does not compute the similarity it is meant to compute, and depends on the rooting of the gene trees; ASTRAL's code had fixed this before the paper. |
+| Imprecisions | E5: the worst case of Section 3.3 is not "a polytomy with `d = n/2`" but the star tree; the bound `O(n³k\|X\|²)` holds. |
+| Missing hypotheses | E2: Theorems 1 and 3 need a binary species tree (Section 4). |
 | Inconsistencies | E4: Algorithm 3 builds pectinate trees from the first nine random samples, Section 3.2.2 says the first ten. |
 | Typos | E6: "similarly" for "similarity"; "frequency above a given threshold" for "at least"; Table S3's description of `sortBy` exchanges its arguments. |
+| Redundant hypotheses | None; several results hold beyond the paper's setting (Section 5). |
 | Use of cited results | ASTRAL-I's consistency proof, formula, recursion and running time are used correctly (Section 2). |
 
 ## 2. Results from prior work and how the paper uses them
@@ -97,10 +102,15 @@ reruns the rest (Section 7).
 | ASTRAL-I's running time | Abstract, Section 3.1 | Correct. |
 
 The other citations give context and are not used in proofs: the coalescent and incomplete lineage
-sorting (Rannala and Yang 2003, Maddison 1997, Degnan and Rosenberg 2009, Edwards 2009), concatenation
-(Roch and Steel 2014, Kubatko and Degnan 2007), the methods compared (MP-EST, NJst, *BEAST,
-FastTree, RAxML, Bayzid et al. 2014, Zimmermann et al. 2014), the robustness of summary methods to
-gene tree estimation error (Roch and Warnow 2015), and the simulation and biological datasets.
+sorting (Rannala and Yang 2003, Maddison 1997, Degnan and Rosenberg 2009, Edwards 2009);
+concatenation (Roch and Steel 2014, Kubatko and Degnan 2007); the methods that the experiments
+compare with, MP-EST (Liu et al. 2010), NJst (Liu and Yu 2011) and concatenation under maximum
+likelihood with FastTree-II (Price et al. 2010) or RAxML (Stamatakis 2014; Liu et al. 2011 compares
+the two); the limits of other coalescent-based methods, *BEAST (Heled and Drummond 2010) and the
+divide-and-conquer methods of Bayzid et al. (2014) and Zimmermann et al. (2014), which Section 7 also
+names for comparisons to come; gene tree estimation error (Roch and Warnow 2015; Mirarab et al. 2014b,
+2014c; Patel et al. 2013) and short recombination-free loci (Gatesy and Springer 2014); and the
+simulation tools and the biological datasets.
 
 ## 3. Errors and gaps in the paper
 
@@ -137,24 +147,33 @@ pairs of leaves chosen each from one of the children of `u`. For each such pair,
 their similarity score, where `y` is the number of leaves outside the subtree below `u`."
 
 Algorithm 2 adds, for the pair `l, r`, the number of pairs of taxa outside the subtree of their least
-common ancestor in the rooted gene tree ([`alg2`](../../AstralII/Method/Similarity.lean#L387)): it counts only the quartet trees `lr|xy` whose taxa
-`x` and `y` lie outside that subtree, and misses those with `x` and `y` below it, on the side of the
-root's edge. So its value depends on the rooting and is at most the similarity ([`alg2_le`](../../AstralII/Method/Similarity.lean#L431)). On the
-caterpillar `((a,b),c,(d,e))`, the similarity of `a` and `c` is `1` (the quartet tree `ac|de`);
-rooted on the pendant edge of `a`, Algorithm 2 gives `S[a, c] = 0`, and rooted on the edge between `c`
-and `(d, e)`, it gives `1` ([`alg2_counterexample`](../../AstralII/Method/Similarity.lean#L462)). The claims about the algorithm itself hold: each
-pair of leaves is processed at exactly one node ([`alg2_once`](../../AstralII/Method/Similarity.lean#L161)), and a gene tree makes `C(n, 2)` updates
-([`alg2_time`](../../AstralII/Method/Similarity.lean#L186)).
+common ancestor `u` in the rooted gene tree ([`alg2`](../../AstralII/Method/Similarity.lean#L387)): it counts the quartet trees `lr|xy` whose taxa
+`x` and `y` lie outside that subtree, and misses those whose `x` and `y` lie inside it, in a subtree
+that hangs off the path from `l` or from `r` to `u`. So its value depends on the rooting and is at
+most the similarity ([`alg2_le`](../../AstralII/Method/Similarity.lean#L431)). On the caterpillar `((a,b),c,(d,e))`, the similarity of `a` and `c`
+is `1` (the quartet tree `ac|de`); rooted on the pendant edge of `a`, Algorithm 2 gives `S[a, c] = 0`
+(the subtree `(d,e)` hangs off the path from `c` to the root), and rooted on the edge between `c` and
+`(d, e)`, it gives `1` ([`alg2_counterexample`](../../AstralII/Method/Similarity.lean#L462)). The claims about the algorithm itself hold: each pair
+of leaves is processed at exactly one node ([`alg2_once`](../../AstralII/Method/Similarity.lean#L161)), a gene tree makes `C(n, 2)` updates
+([`alg2_time`](../../AstralII/Method/Similarity.lean#L186)), and the matrix costs `O(n²k)` over the gene trees.
 
-The text's definition is what ASTRAL computes. ASTRAL's changelog records for version 4.6.3 a "Fixed bug
-in calculation of the distance matrix for addition of extra bipartitions", the commit
+The text's definition is what ASTRAL computes. ASTRAL's code computed the matrix by Algorithm 2 at
+every node but a root with three children, at which it updated the pairs of each two of the three
+sides. Its changelog records for version 4.6.3: "Fixed bug in calculation of the distance matrix for
+addition of extra bipartitions and completion of incomplete gene trees"; the commit is
 [6786680](https://github.com/smirarab/ASTRAL/commit/6786680faab0af3c64ee1f99bd354b9b20cf08af) of
-2014-10-01, "fix calculation of distance matrix. consider all three sides". The code before that commit
-is Algorithm 2 as printed; from then on, and in every version with ASTRAL-II's features (4.7 and
-later), each node is treated as unrooted with three sides, and each pair of sides gets
-`C(|third side|, 2)`, which gives the defined similarity whatever the rooting
+2014-10-01, "fix calculation of distance matrix. consider all three sides". From then on, and in
+every version with ASTRAL-II's features (4.7 and later), each node is treated as unrooted with three
+sides, and each pair of sides gets `C(|third side|, 2)`, which gives the defined similarity for
+binary gene trees whatever the rooting
 ([`SimilarityMatrix.java` at v4.7.12](https://github.com/smirarab/ASTRAL/blob/84e438d08cf3b2df706d0830be5123be8c4d80dc/main/phylonet/coalescent/SimilarityMatrix.java#L103-L176)).
-The paper prints the algorithm from before the fix.
+The paper prints the algorithm from before the fix. The code's traversal costs, per gene tree,
+`Σ_u (|L||R| + |L||O| + |R||O|)` over the nodes `u` with sides `L`, `R` and `O`: order `n³` on a
+caterpillar (`171,501` updates for `n = 100`, against `C(100, 2) = 4,950` for Algorithm 2), so the
+paper's `O(n²k)` holds for the printed algorithm and not for the code. The defined similarity can be
+computed in `O(n²)` per gene tree: from each leaf `l`, walking the tree and adding up
+`C(|third side|, 2)` at the nodes of the path to each other leaf `r` gives the similarity of `l` and
+`r`.
 
 The similarity matrix feeds only heuristics that add bipartitions to the search space. Theorem 3 holds
 for any similarity matrix ([`AstralII.theorem3`](../../AstralII/Method/Consistency.lean#L57)), so the finding does not affect it.
@@ -179,8 +198,9 @@ The cost of Eq. (3) at a node of degree `d` is its `d(d - 1)(d - 2)` terms ([`ca
 worst case is the star tree, with its single polytomy of degree `n`: every gene tree costs at most
 `n + n(n - 1)(n - 2)` per tripartition ([`poly_time`](../../AstralII/Method/Polytomies.lean#L728)), the star tree attains it ([`poly_worst`](../../AstralII/Method/Polytomies.lean#L796)), and every
 other gene tree costs strictly less ([`poly_worst_strict`](../../AstralII/Method/Polytomies.lean#L811)), including one with a polytomy of degree
-`n/2`. The order is right: a polytomy of degree `n/2` already costs order `n³` ([`poly_worst`](../../AstralII/Method/Polytomies.lean#L796)), and the
-running time is `O(n³k|X|²)` for all gene trees ([`poly_time`](../../AstralII/Method/Polytomies.lean#L728), at most `24 n³ k |X|²`).
+`n/2`. The claim about the worst case is wrong and the bound is right: a polytomy of degree `n/2`
+already costs order `n³` ([`poly_worst`](../../AstralII/Method/Polytomies.lean#L796)), and the running time is `O(n³k|X|²)` for all gene trees
+([`poly_time`](../../AstralII/Method/Polytomies.lean#L728), at most `24 n³ k |X|²`).
 
 ### E6. Typos
 
@@ -197,17 +217,19 @@ running time is `O(n³k|X|²)` for all gene trees ([`poly_time`](../../AstralII/
 | Where | Missing hypothesis | Counterexample without it | In the formalization |
 | --- | --- | --- | --- |
 | Theorems 1 and 3 | a binary species tree (E2) | any species tree whose unrooted tree is not binary: ASTRAL never returns it ([`returns_isBinaryTree`](../../AstralII/Background/Theorem1.lean#L46)) | a binary rooted species tree, `σ.IsBinary` |
-| Theorem 2, the abstract | at least one gene tree | with no gene tree, computing the tripartitions still takes about `n\|X\|²` operations, more than `nk\|X\|² = 0` | `1 ≤ k` in [`AstralII.theorem2`](../../AstralII/Method/RunningTime.lean#L97) and [`abs_time`](../../AstralII/Method/RunningTime.lean#L153), as in lean4-astral's Theorem 1 |
 
 ## 5. Redundant hypotheses
 
-| Result | Hypothesis that is not needed | Lean |
+No statement of the paper has a hypothesis that its proof does not use. Several results hold beyond
+the paper's setting, and are proved there:
+
+| Result | The paper's setting | Proved for |
 | --- | --- | --- |
-| The score from the nodes (`wq-half`) | a binary species tree | [`wq_half`](../../AstralII/Background/Score.lean#L72) holds for every unrooted tree |
-| The quartet trees of a node (`node-quartets`) | a binary tree | [`node_quartets`](../../AstralII/Background/Tripartitions.lean#L225) holds for every tree with that node |
-| Algorithm 1 ([`alg1`](../../AstralII/Method/Weight.lean#L290), `alg1:w`) | that `X\|Y\|Z` partitions the taxa | [`alg1`](../../AstralII/Method/Weight.lean#L290) and [`AstralII.alg1_sum`](../../AstralII/Method/Weight.lean#L368) hold for any three sets; [`alg1_sum_weight`](../../AstralII/Method/Weight.lean#L376), the weight of the tripartition, needs only that they are disjoint |
-| Eqs. (1) to (3), [`AstralII.poly_intact`](../../AstralII/Method/Polytomies.lean#L506) | that the parts of the tripartition cover the taxa | the statements ask for three pairwise disjoint sets |
-| The number of updates of Algorithm 2 | distinct leaf labels | the paper's argument ([`alg2_time`](../../AstralII/Method/Similarity.lean#L186)) uses them; the count holds without them ([`alg2_time_induction`](../../AstralII/Method/Similarity.lean#L171)) |
+| The score from the nodes (`wq-half`) | a binary species tree | every unrooted tree ([`wq_half`](../../AstralII/Background/Score.lean#L72)) |
+| The quartet trees of a node (`node-quartets`) | a binary tree | every tree with that node ([`node_quartets`](../../AstralII/Background/Tripartitions.lean#L225)) |
+| Algorithm 1 ([`alg1`](../../AstralII/Method/Weight.lean#L290), `alg1:w`) | a tripartition `X\|Y\|Z` of the taxa | any three sets ([`alg1`](../../AstralII/Method/Weight.lean#L290), [`AstralII.alg1_sum`](../../AstralII/Method/Weight.lean#L368)); the weight of the tripartition, for three pairwise disjoint sets ([`alg1_sum_weight`](../../AstralII/Method/Weight.lean#L376)) |
+| Eqs. (1) to (3), [`AstralII.poly_intact`](../../AstralII/Method/Polytomies.lean#L506) | a tripartition of the taxa | three pairwise disjoint sets |
+| The number of updates of Algorithm 2 | gene trees with distinct leaf labels | any labels ([`alg2_time_induction`](../../AstralII/Method/Similarity.lean#L171)); the paper's argument ([`alg2_time`](../../AstralII/Method/Similarity.lean#L186)) uses distinct labels |
 
 ## 6. How the formalization reads the paper
 
@@ -247,11 +269,14 @@ running time is `O(n³k|X|²)` for all gene trees ([`poly_time`](../../AstralII/
 - **Running times.** As in lean4-astral, a running time is a count of the operations that the paper
   charges, read from what each step enumerates; there is no machine model. ASTRAL-II keeps ASTRAL-I's
   steps that compute the tripartitions and run the dynamic program, and charges Algorithm 1 one
-  operation per step of the traversal of each gene tree for each tripartition. As in the paper's
-  argument, the counts are those of the search over a given set `X`: the heuristics that build `X` are
-  not counted. With polytomies, the paper does not spell out the extension of Algorithm 1; its cost is
-  counted as the terms of Eq. (3) at each node, `d(d - 1)(d - 2)` at a node of degree `d`, and one per
-  taxon ([`polyTreeOperations`](../../AstralII/Method/Polytomies.lean#L612)).
+  operation per step of the traversal of each gene tree for each tripartition. Theorem 2 says "the
+  running time of ASTRAL-II"; as in the paper's argument, the counts are those of the search over a
+  given set `X`, and the heuristics that build `X` are not counted. The bounds are stated for at least
+  one gene tree, as lean4-astral's Theorem 1 is: with none, computing the tripartitions still takes
+  about `n\|X\|²` operations, while `nk\|X\|² = 0`, and an `O`-bound in `k` reads `k ≥ 1`. With
+  polytomies, the paper does not spell out the extension of Algorithm 1; its cost is counted as the
+  terms of Eq. (3) at each node, `d(d - 1)(d - 2)` at a node of degree `d`, and one per taxon
+  ([`polyTreeOperations`](../../AstralII/Method/Polytomies.lean#L612)).
 - **"Maps to a node".** For a set of four taxa, it lies in at least three parts of the node
   ([`MapsTo`](../../AstralII/Method/Polytomies.lean#L61)): for a resolved quartet tree this is ASTRAL-I's "maps" ([`poly_two_nodes`](../../AstralII/Method/Polytomies.lean#L142)).
 - **Fig. S14a, "conversely any given tripartition defines a node".** Read both ways: three sides of a
@@ -260,17 +285,19 @@ running time is `O(n³k|X|²)` for all gene trees ([`poly_time`](../../AstralII/
 
 ## 7. Departures from the paper's proofs
 
-Every formal proof follows the paper's argument, except one, which the paper's error forces. Theorem
-1's proof is ASTRAL-I's proof of consistency in default mode, as lean4-astral formalizes it, with `X`
-in place of the bipartitions of the gene trees: the paper's own argument. Section 3.3's weights are
-proved by ASTRAL-I's argument for binary gene trees run at nodes of any degree, through the two facts
-that the paper cites ([`poly_two_nodes`](../../AstralII/Method/Polytomies.lean#L142), [`poly_selection`](../../AstralII/Method/Polytomies.lean#L250)).
+Every formal proof follows the paper's argument, except the running time with polytomies, where the
+paper's error forces a departure. Theorem 1's proof is ASTRAL-I's proof of consistency in default
+mode, as lean4-astral formalizes it, with `X` in place of the bipartitions of the gene trees: the
+paper's own argument. Section 3.3's weights are proved by ASTRAL-I's argument for binary gene trees
+run at nodes of any degree, through the two facts that the paper cites ([`poly_two_nodes`](../../AstralII/Method/Polytomies.lean#L142),
+[`poly_selection`](../../AstralII/Method/Polytomies.lean#L250)).
 
 | Result | The paper's argument | The formalization's | Why it is necessary | E-item |
 | --- | --- | --- | --- | --- |
 | The running time with polytomies ([`poly_time`](../../AstralII/Method/Polytomies.lean#L728)) | each polytomy costs time cubic in its degree, and the worst case is a polytomy of degree `n/2` in every gene tree | each ordered triple of distinct parts of a node holds a triple of distinct taxa, and a triple of distinct taxa lies in distinct parts of at most one node: the terms of Eq. (3) over a gene tree number at most `n(n - 1)(n - 2)` | the paper's worst case is not the worst case, and would not bound a gene tree with several polytomies | E5 |
 
-The route check ([`route_differences.tsv`](route_differences.tsv)) records two uses of results that the paper leaves implicit:
+The route check ([`route_differences.tsv`](route_differences.tsv)) records the uses of results that
+the paper leaves implicit:
 
 | Result | The paper's argument | The formalization's | Why |
 | --- | --- | --- | --- |
@@ -314,6 +341,8 @@ proof cites, except the differences of Section 7.
 
 - The experiments and their conclusions (Sections 4 to 7): accuracy, running times measured on
   simulated and biological data, and the comparisons with other methods.
+- The running time of the heuristics that build `X` (Section 3.2), which the paper does not analyze;
+  Theorem 2 is proved for the search over a given `X` (Section 6).
 - "ASTRAL solves a likely NP-hard problem" (Section 1): a hedge, not a claim. lean4-astral proves the
   problem NP-hard ([`Astral.mqsst_npHard`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/NPHard.lean#L375), from Lafond and Scornavacca's reduction).
 - "To solve the problem exactly, all ways of dividing a subset need to be considered (this is
@@ -349,32 +378,33 @@ preprint is said.
 - The divide-and-conquer methods that Section 7 asks to compare with: disk covering methods (Bayzid,
   Hunt, Warnow, [BMC Genomics 15 (2014) S7](https://doi.org/10.1186/1471-2164-15-S6-S7)) and BBCA
   (Zimmermann, Mirarab, Warnow, [BMC Genomics 15 (2014) S11](https://doi.org/10.1186/1471-2164-15-S6-S11)).
-- The consistency of summary methods assumes error-free gene trees: S. Roch, T. Warnow,
-  [Syst. Biol. 64 (2015) 663-676](https://doi.org/10.1093/sysbio/syv016), cited in Section 7: no proof
-  is known that ASTRAL, MP-EST or BUCKy are consistent on estimated gene trees.
+- Statistical binning (Mirarab et al., [Science 346 (2014) 1250463](https://doi.org/10.1126/science.1250463),
+  the paper's Mirarab et al. 2014c), cited in Section 7 for the improvement of gene trees.
+- SVDquartets (J. Chifman, L. Kubatko, [Bioinformatics 30 (2014) 3317-3324](https://doi.org/10.1093/bioinformatics/btu530)),
+  which the paper does not cite: quartets inferred directly from site patterns, without gene trees.
+- The similarity matrix in ASTRAL's code. Version 4 (commit
+  [7391145](https://github.com/smirarab/ASTRAL/commit/73911453573579f35d3c164e676c6508e09139c4),
+  2014-05-10) introduced it to complete gene trees with missing taxa; version 4.5.1 (commit
+  [eb4626f](https://github.com/smirarab/ASTRAL/commit/eb4626fdb0826ba88dbd54c9dc0a28d87be610c8),
+  2014-07-17) first used it to add bipartitions; version 4.6.3 (commit
+  [6786680](https://github.com/smirarab/ASTRAL/commit/6786680faab0af3c64ee1f99bd354b9b20cf08af),
+  2014-10-01) made every node three-sided, which computes the defined similarity whatever the rooting
+  (E3).
 
 ### Concurrent work
 
-- ASTRID (P. Vachaspati, T. Warnow, [BMC Genomics 16 (2015) S3](https://doi.org/10.1186/1471-2164-16-S10-S3)):
-  a redesign of NJst, consistent, about as accurate as ASTRAL-II on its tests and faster.
-- SVDquartets (J. Chifman, L. Kubatko, [Bioinformatics 30 (2014) 3317-3324](https://doi.org/10.1093/bioinformatics/btu530)):
-  quartets inferred directly from site patterns, without gene trees.
-- Statistical binning (Mirarab et al., [Science 346 (2014) 1250463](https://doi.org/10.1126/science.1250463))
-  and its weighted version, which makes it consistent (Bayzid, Mirarab, Boussau, Warnow,
-  [PLoS ONE 10 (2015) e0129183](https://doi.org/10.1371/journal.pone.0129183)).
-
-These are other methods for the same task; none of them proves or refutes ASTRAL-II's claims.
+- Weighted statistical binning (M. S. Bayzid, S. Mirarab, B. Boussau, T. Warnow,
+  [PLoS ONE 10 (2015) e0129183](https://doi.org/10.1371/journal.pone.0129183)), which makes binning
+  statistically consistent.
 
 ### Since the paper
 
-- The similarity matrix in ASTRAL's code. The code of the similarity was added in version 4.5.1 (July
-  2014) in the form of Algorithm 2; commit
-  [6786680](https://github.com/smirarab/ASTRAL/commit/6786680faab0af3c64ee1f99bd354b9b20cf08af) of
-  2014-10-01, released as 4.6.3, "consider[s] all three sides" of each node, which computes the
-  defined similarity whatever the rooting (E3). Versions 4.6.3 to 4.10.12 still treated each node
-  other than the root as having two children, which gave a wrong matrix for gene trees with
-  polytomies; commit [1f296f6](https://github.com/smirarab/ASTRAL/commit/1f296f66cab8a8eb926adced019be2fb9a30522a)
-  of 2017 fixed it (changelog, 4.10.13).
+- The similarity matrix in ASTRAL's code. Versions 4.6.3 to 4.10.12 treated each node other than the
+  root as having two children, which gave a wrong matrix for gene trees with polytomies; commit
+  [1f296f6](https://github.com/smirarab/ASTRAL/commit/1f296f66cab8a8eb926adced019be2fb9a30522a) of
+  2017-05-27 fixed it (changelog, 4.10.13).
+- ASTRID (P. Vachaspati, T. Warnow, [BMC Genomics 16 (2015) S3](https://doi.org/10.1186/1471-2164-16-S10-S3)):
+  a redesign of NJst, consistent, about as accurate as ASTRAL-II on its tests and faster.
 - ASTRAL-III (C. Zhang, M. Rabiee, E. Sayyari, S. Mirarab,
   [BMC Bioinformatics 19 (2018) 153](https://doi.org/10.1186/s12859-018-2129-y)): ASTRAL-II "requires
   `Θ(d³)` time for computing `QI(.)`", and "in the worst case, `|X|` can grow exponentially, and thus,
@@ -382,33 +412,44 @@ These are other methods for the same task; none of them proves or refutes ASTRAL
   bounds `|X|` by `O(nk)`, and runs in `O(D(nk)^1.726)`, with the bound of Kane and Tao below; it also
   makes unresolved quartet trees of the gene trees count for nothing in the similarity.
 - D. M. Kane, T. Tao, [A bound on partitioning clusters, Electron. J. Combin. 24(2) (2017)
-  P2.31](https://doi.org/10.37236/6797), motivated by ASTRAL: the tripartitions that the dynamic
-  program scores number at most `|X|^1.726`, and the exponent is optimal. So the factor `|X|²` of
-  Theorem 2 is not tight in `|X|`, although an implementation that scans all pairs of clusters pays it.
+  P2.31](https://doi.org/10.37236/6797), motivated by ASTRAL: the splits of a set of `X'` into two sets
+  of `X'` number `O(|X'|^α)` with `α = 3/log₃(27/4) ≈ 1.72598`, and the exponent is optimal. `X'` has
+  at most `2|X|` sets, so the tripartitions that the dynamic program scores number `O(|X|^1.726)`, and
+  the factor `|X|²` of Theorem 2 is not tight in `|X|`, although an implementation that scans all
+  pairs of clusters pays it.
 - Consistency in other settings. With missing taxa, ASTRAL-II in default mode is consistent under
   every i.i.d. model of taxon deletion, because its set `X` contains ASTRAL-I's (M. Nute, J. Chou,
   E. K. Molloy, T. Warnow, [BMC Genomics 19 (2018) 286](https://doi.org/10.1186/s12864-018-4619-8),
-  Theorem 7). The number of genes that ASTRAL needs (S. Shekhar, S. Roch, S. Mirarab,
-  [IEEE/ACM TCBB 15 (2018) 1738-1747](https://doi.org/10.1109/TCBB.2017.2757930)) bounds ASTRAL-II's
-  too, whose heuristics "evade straightforward mathematical formulation". Under gene duplication and
-  loss, ASTRAL's constrained versions are consistent by Theorem 1's argument (B. Legried, E. K.
-  Molloy, T. Warnow, S. Roch, [J. Comput. Biol. 28 (2021) 452-468](https://doi.org/10.1089/cmb.2020.0424);
-  A. Markin, O. Eulenstein, [Bioinformatics 37 (2021) 4064-4074](https://doi.org/10.1093/bioinformatics/btab414)).
-  With loci of bounded length, ASTRAL and other summary methods are inconsistent, because of long
-  branch attraction in the gene trees (S. Roch, M. Nute, T. Warnow,
-  [Syst. Biol. 68 (2019) 281-297](https://doi.org/10.1093/sysbio/syy061)), whatever `X` is.
-- FASTRAL (S. Dibaeinia, S. Tabe-Bordbar, T. Warnow,
+  Theorem 7). S. Shekhar, S. Roch, S. Mirarab
+  ([IEEE/ACM TCBB 15 (2018) 1738-1747](https://doi.org/10.1109/TCBB.2017.2757930)) bound the number of
+  genes that the unconstrained version, ASTRAL*, needs by `O(f⁻² log n)`, for a shortest branch of
+  length `f`; ASTRAL-II's heuristics "evade straightforward mathematical formulation", and the
+  bound for ASTRAL* combines, for ASTRAL-I and ASTRAL-II, with the number of genes for which every
+  bipartition of the species tree appears in a gene tree, for which only loose bounds are known (L. H. Uricchio, T. Warnow, N. A. Rosenberg,
+  [BMC Bioinformatics 17 (2016) 241-250](https://doi.org/10.1186/s12859-016-1266-4)). Under
+  gene duplication and loss, ASTRAL-multi is consistent under the GDL model, in exact mode and in
+  its default constrained version, by the argument of Theorem 1 (B. Legried, E. K. Molloy, T. Warnow,
+  S. Roch, [J. Comput. Biol. 28 (2021) 452-468](https://doi.org/10.1089/cmb.2020.0424)), and ASTRAL-one
+  and ASTRAL-multi are consistent under the DLCoal model (A. Markin, O. Eulenstein,
+  [Bioinformatics 37 (2021) 4064-4074](https://doi.org/10.1093/bioinformatics/btab414)), whose
+  argument concerns the optimal tree and not the constrained search. With loci
+  of bounded length, ASTRAL with any `X` containing the gene trees' bipartitions, and other summary
+  methods, are inconsistent, because of long branch attraction in the gene trees (S. Roch, M. Nute,
+  T. Warnow, [Syst. Biol. 68 (2019) 281-297](https://doi.org/10.1093/sysbio/syy061)).
+- FASTRAL (P. Dibaeinia, S. Tabe-Bordbar, T. Warnow,
   [Bioinformatics 37 (2021) 2317-2324](https://doi.org/10.1093/bioinformatics/btab093)) builds `X` from
   ASTRID trees on samples of the genes, and proves consistency when `X` contains the species tree's
   bipartitions in the limit, a weaker condition than Theorem 1's `X₀ ⊆ X`.
 - J. A. Rhodes ([IEEE/ACM TCBB 17 (2020) 2107-2118](https://doi.org/10.1109/TCBB.2019.2917204),
-  Remark 10) notes that ASTRAL-II's similarity is essentially equivalent to the quartet metrization of
-  the gene tree, a tree metric, which does not depend on rooting.
+  Remark 10) notes that, for one gene tree, ASTRAL-II's similarity is essentially equivalent to the
+  quartet metrization of the gene tree, a tree metric, which does not depend on rooting.
 - Lafond and Scornavacca ([TCS 769 (2019) 1-17](https://doi.org/10.1016/j.tcs.2018.10.005)) prove
-  ASTRAL's problem NP-hard, show that the constrained dynamic program with the gene trees' bipartitions
-  is a 2-approximation for the minimization version, and note that ASTRAL's heuristic additions to `X`
-  find the optimum on their hard instance.
-- Later versions: ASTRAL-MP (C. Yin, C. Zhang, S. Mirarab,
+  ASTRAL's problem NP-hard, and show that the dynamic program restricted to the bipartitions of the
+  input trees is a 2-approximation for the minimization version (Corollary 1). On their example of
+  Fig. 4, the unique optimal tree, which shares 180 quartet trees with the input, has a bipartition
+  that no input tree has, and the restricted program returns a tree with 176; they note that ASTRAL's
+  heuristic optimizations find the optimum on that instance.
+- Later versions: ASTRAL-MP (J. Yin, C. Zhang, S. Mirarab,
   [Bioinformatics 35 (2019) 3961-3969](https://doi.org/10.1093/bioinformatics/btz211)) parallelizes the
   weights; ASTER and ASTRAL-IV (C. Zhang, R. Nielsen, S. Mirarab,
   [Mol. Biol. Evol. 42 (2025) msaf172](https://doi.org/10.1093/molbev/msaf172)) replace the heuristics
@@ -420,7 +461,8 @@ These are other methods for the same task; none of them proves or refutes ASTRAL
   "whenever `X` is guaranteed to have all of the bipartitions from the input gene trees", without the
   binary species tree (E2).
 
-No erratum, later paper or issue of the ASTRAL repository was found that points out E1, E2, E3 or E5.
+No erratum, later paper or issue of the ASTRAL repository was found that points out E1, E2, E3 or E5
+in the paper.
 
 ### Formalizations
 
@@ -429,16 +471,52 @@ No erratum, later paper or issue of the ASTRAL repository was found that points 
 - [lean4phylo](https://github.com/chaoszhang/lean4phylo) (Lean 4, by Chao Zhang; read at commit
   `9c93b91`, 2026-11) is independent: it proves that the maximizers of the unconstrained quartet score
   agree with the true tree on every quartet, and that ASTRAL is consistent at the level of quartets and
-  of tree topologies, for a binary species tree, with the four-taxon dominance of the multispecies
-  coalescent as a field of a structure (instantiated for four taxa). It does not cover the constrained
-  set `X`, Theorem 1 in its form with `X`, Algorithms 1 and 2, polytomies or running times. This
-  formalization does not use it.
+  of tree topologies, for a binary species tree. The law of large numbers for the sample is a field of
+  a structure (`MSCSampling.converges`); the four-taxon dominance is derived for a set of four taxa
+  from the gene tree frequencies `1 - (2/3)e^{-t}` and `(1/3)e^{-t}` (`majorizes_of_quartetWeights`),
+  and the multispecies coalescent's frequencies on more taxa are not constructed. It does not cover
+  the constrained set `X`, Theorem 1 in its form with `X`, Algorithms 1 and 2, polytomies or running
+  times. This formalization does not use it.
 - No other formalization of ASTRAL-II or of quartet-based species tree estimation was found (searches
   of GitHub, the Lean Zulip, the Archive of Formal Proofs and arXiv).
 
 ## 11. What's next
 
 ### Open directions
+
+- **The size of ASTRAL-II's `X`.** ASTRAL-III asserts that it can grow exponentially in the worst case
+  but gives no example, and no polynomial bound is known. A candidate family, not checked: gene trees
+  of which 98% have the cherries `{x_i, y_i}` (`i ≤ d`) and 2% the split
+  `{x_1, …, x_d} | {y_1, …, y_d}`. The greedy consensus at threshold `1/3` then has a polytomy of
+  degree `d`; if each sample of it yields a new bipartition of frequency at least `FRQ`, Algorithm 3's
+  reward (`RWD = 2`) keeps its loop going for about `2^(d-1)` samples, and `|X|` grows exponentially in
+  `d` with `k` fixed.
+- **Is UPGMA or neighbor joining on the similarity a consistent estimator of the species tree?**
+  Rhodes's remark concerns one gene tree. The expected similarity under the multispecies coalescent
+  is not an affine image of a tree metric with the species tree's topology. On the species tree
+  `(((b,(a,e):0.617):0.0223,c):0.803,(d,f):0.776)` (branch lengths in coalescent units), let `D(xy)`
+  be the expected number of quartet trees of a gene tree that separate `x` and `y`: on `{a, b, c, d}`,
+  `D(ad) + D(bc) = 8.3394 < D(ab) + D(cd) = 8.3482`, while the species tree's quartet tree is
+  `ab|cd`, and neighbor joining on `D` gives the splits `{d,f}`, `{a,e}`, `{b,c}` instead of `{d,f}`,
+  `{a,e}`, `{c,d,f}` (a computation, not formalized). Whether either method recovers the species tree
+  in the limit, or what they add to `X` that the gene trees miss, is open; Theorem 3 holds whatever
+  they add.
+- **The paper's own questions** (Section 7, Section 5.5): comparing ASTRAL-II with divide-and-conquer
+  methods, the effect of short recombination-free loci and of recombination within genes, and
+  contracting branches by bootstrap support. They are experimental.
+
+### Simpler proofs
+
+- The worst case with polytomies (E5): counting triples of taxa, one node for each triple of distinct
+  taxa in distinct parts, bounds the cost of Eq. (3) on any gene tree by `n(n - 1)(n - 2)` and shows the
+  star tree to be the only worst case, more simply than an analysis of the degrees (checked in Lean,
+  [`poly_time`](../../AstralII/Method/Polytomies.lean#L728), [`poly_worst_strict`](../../AstralII/Method/Polytomies.lean#L811)).
+- The number of updates of Algorithm 2 (`alg2:time`): besides the paper's count of each pair of
+  leaves once, an induction on the tree with `C(a + b, 2) = C(a, 2) + C(b, 2) + ab` gives it without
+  distinct labels ([`alg2_time_induction`](../../AstralII/Method/Similarity.lean#L171), checked in Lean). It is another argument, not a shorter
+  one.
+
+### The formalization
 
 - **Species trees with a root of degree three.** The counterexample of E2 needs a species tree whose
   unrooted tree is not binary, and the formalization proves Theorems 1 and 3 for a binary rooted species
@@ -449,32 +527,11 @@ No erratum, later paper or issue of the ASTRAL repository was found that points 
 - **Consistency from a weaker hypothesis on `X`.** The proof of Theorem 1 uses `X₀ ⊆ X` only to get
   that `X` contains the species tree's bipartitions with probability tending to one: the formalization
   could state Theorem 1 in that generality, which FASTRAL's theorem uses.
-- **The size of ASTRAL-II's `X`.** ASTRAL-III asserts that it can grow exponentially in the worst case
-  but gives no example; neither a polynomial bound nor an exponential family is known.
-- **Does UPGMA on the similarity recover the species tree?** By Rhodes's remark, the expected
-  similarity is an affine image of a tree metric that is not ultrametric, so UPGMA (which ASTRAL-II
-  uses) is not guaranteed to recover the species tree in the limit, while neighbor joining is. Whether
-  the UPGMA additions to `X` ever matter for consistency is open.
-- **The paper's own questions** (Section 7, Section 5.5): comparing ASTRAL-II with divide-and-conquer
-  methods, the effect of short recombination-free loci and of recombination within genes, and
-  contracting branches by bootstrap support. They are experimental.
-
-### Simpler proofs
-
-- The number of updates of Algorithm 2 (`alg2:time`): the paper counts each pair of leaves once; an
-  induction on the tree with `C(a + b, 2) = C(a, 2) + C(b, 2) + ab` gives it without distinct labels
-  ([`alg2_time_induction`](../../AstralII/Method/Similarity.lean#L171), checked in Lean).
-- The worst case with polytomies (E5): counting triples of taxa, one node for each triple of distinct
-  taxa in distinct parts, bounds the cost of Eq. (3) on any gene tree by `n(n - 1)(n - 2)` and shows the
-  star tree to be the only worst case, more simply than an analysis of the degrees (checked in Lean,
-  [`poly_time`](../../AstralII/Method/Polytomies.lean#L728), [`poly_worst_strict`](../../AstralII/Method/Polytomies.lean#L811)).
-- Algorithm 2 with three sides at each node, as ASTRAL's code does since version 4.6.3, computes the
-  defined similarity by the same traversal and in the same time; its correctness follows from the fact
-  that each quartet tree `lr|xy` is counted at the node where the path between `x` and `y` meets the
-  path between `l` and `r` (not formalized).
-
-### The formalization
-
+- **ASTRAL's similarity algorithm.** Algorithm 2 with three sides at each node, as ASTRAL's code since
+  version 4.6.3, computes the defined similarity for binary gene trees: each quartet tree `lr|xy` is
+  counted once, at the median of `l`, `r` and `x`, the node where the path from `x` joins the path
+  between `l` and `r`. Its traversal costs order `n³` per gene tree on a caterpillar (E3); the walk
+  from each leaf of E3 computes the same matrix in `O(n²)`. Neither is formalized.
 - What could move up the collection's tree (lean4-phylogenetics, docs/CONVENTIONS.md, Section 4): the
   facts of [`AstralII/Trees.lean`](../../AstralII/Trees.lean) (gene trees as binary hierarchies, the nodes of a binary tree, the star
   tree, [`childClusters_union`](../../AstralII/Method/Weight.lean#L146)), the vertex partition built from three sides
