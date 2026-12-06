@@ -83,6 +83,7 @@ meta def paperResults : List (String × Name) :=
    ("Recursion", ``AstralII.dp_recursion),
    ("V(A)", ``AstralII.dp),
    ("Restricted to X", ``AstralII.dp_restricted),
+   ("ASTRAL returns binary trees", ``AstralII.returns_isBinaryTree),
    ("Thm 1", ``AstralII.theorem1),
    ("Tripartitions count", ``AstralII.tripartitions_count),
    ("ASTRAL-I weights", ``AstralII.astral1_weight_time),

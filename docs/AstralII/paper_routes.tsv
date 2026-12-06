@@ -21,6 +21,7 @@ xprime	definition	0
 dp:recursion	definition	0
 dp	claim	0
 dp:restricted	claim	0
+thm1:binary	claim	0
 # Theorem 1: "the proof [of ASTRAL's consistency] relies only on the fact that the set X contain all the bipartitions in
 # the input gene trees": the steps of that proof, with X in place of the bipartitions of the gene trees.
 thm1	theorem	1	astral:thm2:unique,astral:thm2:gene-tree,astral:thm1

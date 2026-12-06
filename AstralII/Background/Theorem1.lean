@@ -40,6 +40,16 @@ open scoped Classical
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
+/-- **ASTRAL returns binary trees** (`thm1:binary`). Every tree that ASTRAL can return is binary: a
+species tree whose unrooted tree is not binary is never returned, so Theorems 1 and 3 need a binary
+species tree. -/
+theorem returns_isBinaryTree {k : ℕ} {𝒯 : Fin k → Finset (Finset X)}
+    {𝒳 : Finset (Finset (Finset X))} {T : Finset (Finset X)} (h : Returns 𝒯 𝒳 T) :
+    IsBinaryTree T := by
+  obtain ⟨⟨T', R, hR, rfl⟩, hall⟩ := h
+  rw [← hall _ ⟨R, hR, rfl⟩]
+  exact hR.spec.1.isBinaryTree_unroot
+
 /-- **Theorem 1** (`thm1`, Section 2). Under the multispecies coalescent on a binary species tree,
 ASTRAL run with any sets of bipartitions `X` that contain the bipartitions `X₀` of the input gene
 trees is statistically consistent: the probability that it returns the unrooted species tree tends
