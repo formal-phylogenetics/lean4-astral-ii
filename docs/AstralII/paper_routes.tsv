@@ -1,0 +1,72 @@
+# The routes of the proofs of ASTRAL-II (Mirarab, Warnow, Bioinformatics 31(12) 2015, i44-i52, with its Supplementary
+# Material), and of the results of ASTRAL (Mirarab et al. 2014) that they cite: which results each proof uses.
+# Columns: label, environment, the paper proves it (1/0), results used.
+# The paper has no TeX source: the rows are written by hand, from the published text and the supplement. Every label is
+# assigned here and appears in the docstrings of the Lean results. Claims in running text are named after their place
+# (`wq`, `dp`, `alg1`, `poly:`, ...); `supp:` marks the supplement; findings that refute a description are rows of their
+# own (`eq1:shared`, `alg2:counterexample`, `poly:worst`). Rows prefixed `astral:` are results of ASTRAL, proved in
+# lean4-astral, with the labels of its routes file.
+wq:multiset	claim	0
+wq	definition	0
+tripartition	claim	0
+node-quartets	claim	0
+eq1	equation	0
+eq1:count	claim	0
+eq1:shared	claim	0
+F	claim	0
+eq2	equation	0
+wq-half	claim	0
+dp:recursion	definition	0
+dp	claim	0
+dp:restricted	claim	0
+# Theorem 1: "the proof [of ASTRAL's consistency] relies only on the fact that the set X contain all the bipartitions in
+# the input gene trees": the steps of that proof, with X in place of the bipartitions of the gene trees.
+thm1	theorem	1	astral:thm2:unique,astral:thm2:gene-tree,astral:thm1
+tripartitions-count	claim	0
+astral1:w-time	claim	1	astral:supp:thm1
+alg1:counts	claim	1
+alg1	claim	1	alg1:counts
+alg1:w	claim	1	alg1,eq2
+alg1:time	claim	1
+thm2	theorem	1	tripartitions-count,alg1:time
+intro:factor	claim	0
+abs:time	claim	0
+sim	definition	0
+alg2:once	claim	0
+alg2:time	claim	1	alg2:once
+alg2	claim	0
+alg2:counterexample	claim	0
+greedy	claim	0
+greedy:resolved	claim	0
+upgma	claim	0
+resolve:compatible	claim	0
+resolve	claim	0
+pectinate	claim	0
+additions	claim	0
+poly:two-nodes	claim	0
+poly:one-node	claim	0
+poly:selection	claim	0
+eq3	equation	0
+# Section 3.3: "each resolved quartet tree maps to exactly two nodes in our multifurcating tree. Thus, all the
+# algorithmic assumptions of ASTRAL remain intact".
+poly:intact	claim	1	poly:two-nodes,poly:selection
+supp:S14b	claim	0
+supp:S14b:unresolved	claim	0
+poly:time	claim	1
+poly:worst	claim	0
+msc:binary	claim	0
+thm3	theorem	1	thm1,msc:binary
+search-space	claim	0
+astral:supp:lemma1	lemma	0
+astral:node-count	claim	0
+astral:supp:QI	claim	0
+astral:supp:QI:counterexample	claim	0
+astral:supp:W	claim	0
+astral:C-meaning	claim	0
+astral:final-score	claim	0
+astral:thm1	theorem	0
+astral:supp:thm1	theorem	0
+astral:thm1:time	claim	0
+astral:thm2	theorem	0
+astral:thm2:unique	claim	0
+astral:thm2:gene-tree	claim	0
