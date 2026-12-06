@@ -46,19 +46,20 @@ How it was made:
   the history of ASTRAL's similarity code, the classification of E5 (an imprecision) and of the
   hypothesis of at least one gene tree (a reading), and several citations of the literature, and it
   refuted the report's claim that neighbor joining on the expected similarity recovers the species
-  tree, which a computation by the main session confirmed.
+  tree, which a computation by the main session confirmed. A later search for work on species trees
+  with polytomies found the results on trees of blobs that Section 10 of the report cites.
 - The main session integrated the work, ran the audit, the route check, Comparator and Palomar's local
   checks, and wrote the documents.
 
 Figures, from the maintainer's request (2026-12-05 22:38 CST) to the commit that completes the
-report (`7213ccd`, 2026-12-06 00:16 CST), from the session's transcript:
+report (`9a89c93`, 2026-12-06 00:25 CST), from the session's transcript:
 
 | Measure | Value |
 | --- | --- |
-| Elapsed time | 1.6 hours, unattended: the maintainer was asleep |
+| Elapsed time | 1.8 hours, unattended: the maintainer was asleep |
 | Model | Claude Opus 5.5 (`claude-opus-5-5`), for the main session and every sub-agent |
-| Sub-agents | 7 launched by the main session, at most 3 at once, 2 resumed; 1.8 hours of work, 561 tool calls |
-| Main session | 318 tool calls |
-| Tokens, main session | 0.54M output, 1.08M input, 167M cache reads |
-| Tokens, sub-agents | 0.70M output, 1.83M input, 87M cache reads |
+| Sub-agents | 7 launched by the main session, at most 3 at once, 2 resumed; 1.8 hours of work, 564 tool calls |
+| Main session | 370 tool calls |
+| Tokens, main session | 0.57M output, 1.16M input, 178M cache reads |
+| Tokens, sub-agents | 0.70M output, 2.06M input, 88M cache reads |
 | Cost | not tracked |
