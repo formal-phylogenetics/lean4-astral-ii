@@ -1,0 +1,163 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "ASTRAL-II: coalescent-based species tree estimation with many hundreds of taxa and thousands of genes"
+  description: >-
+    A formalization of S. Mirarab and T. Warnow, "ASTRAL-II: coalescent-based species tree
+    estimation with many hundreds of taxa and thousands of genes", Bioinformatics 31(12) (2015)
+    i44-i52, with its Supplementary Material. ASTRAL estimates a species tree from gene trees with a
+    dynamic program that finds the binary tree, with bipartitions from a set X, sharing the most
+    quartet trees with the gene trees. ASTRAL-II computes the weights of the dynamic program faster,
+    enlarges X by heuristics, and handles gene trees with polytomies.
+
+
+    Proved: Theorem 1 (ASTRAL with any X containing the bipartitions of the gene trees is
+    statistically consistent under the multispecies coalescent); Algorithm 1 (a post-order traversal
+    with a stack computes the weight of a tripartition) and Theorem 2 (the running time O(nk|X|^2),
+    as a count of operations), with the comparison with ASTRAL-I; the similarity matrix (Algorithm 2)
+    and the heuristics of Section 3.2 (greedy consensus, UPGMA, resolving a polytomy according to a
+    tree on a sample, pectinate trees, the trees of Algorithm 3); Section 3.3 on gene trees with
+    polytomies (the nodes to which resolved and unresolved quartets map, Eq. (3), the weights, the
+    running time O(n^3 k |X|^2)); Theorem 3 (ASTRAL-II is statistically consistent); and the
+    recollection of ASTRAL-I in Section 2. The results of ASTRAL-I that the proofs use come from the
+    formalization of that paper, lean4-astral. Theorems 1 and 3 are proved for a binary species
+    tree, which they need. The audit refutes the description of Eq. (1), the claim that Algorithm 2
+    computes the similarity it defines, and the claim that the worst case with polytomies is a
+    polytomy of degree n/2.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["q-bio.PE", "cs.DS", "math.PR"]
+  msc2020: ["92D15", "68W40", "05C05", "60J90", "62F12"]
+
+sources:
+  - title: "ASTRAL-II: coalescent-based species tree estimation with many hundreds of taxa and thousands of genes"
+    authors:
+      - "Siavash Mirarab"
+      - "Tandy Warnow"
+    id: "doi:10.1093/bioinformatics/btv234"
+    type: "article"
+    location: "Bioinformatics 31(12) (2015) i44-i52, https://doi.org/10.1093/bioinformatics/btv234"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "ASTRAL: genome-scale coalescent-based species tree estimation"
+    authors:
+      - "S. Mirarab"
+      - "R. Reaz"
+      - "Md. S. Bayzid"
+      - "T. Zimmermann"
+      - "M. S. Swenson"
+      - "T. Warnow"
+    id: "doi:10.1093/bioinformatics/btu462"
+    type: "article"
+    location: "Bioinformatics 30(17) (2014) i541-i548, https://doi.org/10.1093/bioinformatics/btu462"
+    relationship: "background"
+    note: "ASTRAL-I, which ASTRAL-II extends: its Lemma 1, the count of quartet trees at a node, QI and the weights, the recursion, Theorem 1 and its running time, and Theorem 2 with its proof. Stated in AstralII/External/Mirarab2014 and proved from the formalization of that paper, lean4-astral."
+
+related_formalizations:
+  - id: "https://github.com/formal-phylogenetics/lean4-astral"
+    relationship: "dependency"
+    note: "The formalization of ASTRAL-I (Mirarab et al. 2014), which proves the results of that paper that ASTRAL-II's proofs use."
+  - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
+    relationship: "dependency"
+    note: "Trees as split families and hierarchies, rooted gene trees, quartet trees, the multispecies coalescent, and ASTRAL's recursion and backtracking."
+
+status:
+  scope: >-
+    Every mathematical claim of the paper and of its supplement (Fig. S14, Table S3) is formalized
+    and proved by the paper's arguments. Theorems 1 and 3 assume a binary rooted species tree. The
+    heuristics of Section 3.2 are random and are formalized as relations that hold of every result
+    some run can give; Theorem 3 holds for every set of bipartitions they can produce. Running times
+    are counts of the operations that the paper charges, for the search over a given set X, with no
+    machine model. The experiments are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code 2.1.335 (VS Code extension, Claude Agent SDK)"
+      tool_setup: "FIGURES"
+      cost:
+        wall_time: "FIGURES"
+        spend_usd: "not tracked"
+        hardware: "local machine for Lean; models via API"
+      prompting_notes: "One prompt invoking the skill to formalize the paper while lean4-astral was being completed, followed by the maintainer's request to work through the night without questions; the decisions on the reading of the paper were taken by the agent and recorded."
+  spend_usd: "not tracked"
+  notes: "The formalization, the audit of the paper and the packaging were made by AI agents following the formalize-math-paper skill, under the direction of The-Anh Vu-Le. Agents other than their writers reviewed the statements against the paper before the proofs, and compared the formal proofs with the paper's arguments afterwards. Details: docs/AstralII/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    Statements (docs/AstralII/REPORT.md, Sections 3 and 4): Theorems 1 and 3 assume a binary rooted
+    species tree (E2): ASTRAL returns binary trees only, so a species tree whose unrooted tree is not
+    binary is never returned; the rooted hypothesis, inherited from lean4-astral's Theorem 2, also
+    leaves out rooted species trees whose root has three children. Theorem 2 and the running times of
+    the abstract assume at least one gene tree. The description of Eq. (1) (E1), the claim that
+    Algorithm 2 computes the similarity (E3), and the worst case with polytomies (E5) are refuted, and
+    what holds is proved. Proofs: every proof follows the paper's argument; one route difference is
+    a use of a fact that the paper leaves implicit (that the heuristics add bipartitions of the taxa).
+    Readings (Section 6): trees are split families and hierarchies; gene trees a list; Algorithm 1
+    traverses a rooted binary gene tree, any rooting of the unrooted gene tree; the set X may depend
+    on the sample and on other randomness; the heuristics are relations (any tie-breaking, any
+    random choice, any binary resolution, the reference taxon of sortBy anywhere); Section 3.2.3 is
+    read as resolving a gene tree's polytomy according to the resolved greedy consensus restricted to
+    a sample; the similarity is not normalized; running times count the search over a given X, and
+    with polytomies the terms of Eq. (3) at each node.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-05, before the proofs: every statement against the paper"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-05: the formal proofs against the paper's arguments"
+  notes: "No human has reviewed the formalization. AI agents reviewed every statement against the paper before the proofs were written, and compared the formal proofs with the paper's arguments; the Challenge is compared to the Solution by Comparator."
+
+alignment:
+  namespace: "AstralIIChallenge"
+  statements:
+    - source: "Theorem 1"
+      lean: "AstralIIChallenge.theorem1"
+      module: "AstralII.Challenge"
+      status: "proved"
+      note: "Under the multispecies coalescent on a binary species tree, ASTRAL with sets of bipartitions X that contain those of the gene trees, and consist of bipartitions almost surely, returns the unrooted species tree with probability tending to 1."
+    - source: "Algorithm 1"
+      lean: "AstralIIChallenge.alg1_sum"
+      module: "AstralII.Challenge"
+      status: "proved"
+      note: "For rooted gene trees whose leaves are the taxa, each once, WEIGHT summed over the gene trees is the weight of the tripartition."
+    - source: "Theorem 2"
+      lean: "AstralIIChallenge.theorem2"
+      module: "AstralII.Challenge"
+      status: "proved"
+      note: "At most 24 n k |X|^2 operations, for k >= 1 rooted gene trees on n taxa."
+    - source: "Section 3.3 (gene trees with polytomies)"
+      lean: "AstralIIChallenge.poly_intact"
+      module: "AstralII.Challenge"
+      status: "proved"
+      note: "For unrooted gene trees, binary or not, the weight of a tripartition is the sum of Eq. (3) over their nodes."
+    - source: "Theorem 3"
+      lean: "AstralIIChallenge.theorem3"
+      module: "AstralII.Challenge"
+      status: "proved"
+      note: "Under the multispecies coalescent on a binary species tree, ASTRAL-II is statistically consistent for every set of bipartitions that its heuristics can produce, with any similarity matrices."
+    - source: "The model"
+      lean: "AstralIIChallenge.exists_isMSCSample"
+      module: "AstralII.Challenge"
+      status: "proved"
+      note: "Independent gene trees under the multispecies coalescent exist on every species tree, so Theorems 1 and 3 are not vacuous."
+    - source: "Algorithm 1 on four taxa"
+      lean: "AstralIIChallenge.weight_example"
+      module: "AstralII.Challenge"
+      status: "proved"
+      note: "On the gene tree ((a,b),(c,d)) and the tripartition ({a,b}|{c}|{d}), WEIGHT gives 1, the tripartition's one quartet tree; ties the Challenge's definition of Algorithm 1 to a known value."
+    - source: "Table S3, pectinate trees"
+      lean: "AstralIIChallenge.pectinate_example"
+      module: "AstralII.Challenge"
+      status: "proved"
+      note: "The example of Table S3: pectinate(a, d, e, c, b) = (a, (d, (e, (c, b))))."
