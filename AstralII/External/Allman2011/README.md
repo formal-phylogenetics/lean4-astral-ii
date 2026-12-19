@@ -24,7 +24,7 @@ taxa may be the nonbinary rooted tree `((a,b),c,d)`; these probabilities give th
 
 ## The proof
 
-The theorems [`Allman2011.n4_unrootedDist_of_mem`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/d1e93f071ed26e8deb3360ac50a9c17e4c4fe21c/Allman2011/Nonbinary/FourTaxa.lean#L186) and [`Allman2011.n4_unrootedDist_of_ne`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/d1e93f071ed26e8deb3360ac50a9c17e4c4fe21c/Allman2011/Nonbinary/FourTaxa.lean#L198) of
+The theorems [`Allman2011.n4_unrootedDist_of_mem`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/25923a6679b662daaa22d7b297768c75f171b1e1/Allman2011/Nonbinary/FourTaxa.lean#L186) and [`Allman2011.n4_unrootedDist_of_ne`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/25923a6679b662daaa22d7b297768c75f171b1e1/Allman2011/Nonbinary/FourTaxa.lean#L198) of
 [lean4-allman2011](https://github.com/formal-phylogenetics/lean4-allman2011), which this repository
-requires at commit `d4ada2c`, by the source's arguments: Section 4.1 for a binary species tree, and
+requires; they follow the source's arguments: Section 4.1 for a binary species tree, and
 the four-taxon computation of Section 5 for the others.
