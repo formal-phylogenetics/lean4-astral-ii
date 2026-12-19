@@ -50,16 +50,8 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 
 /-! ### The WQ score -/
 
-/-- A binary tree on `n` taxa induces exactly one quartet tree on each set of four taxa, `C(n, 4)`
-in all. -/
-theorem card_displays_eq_choose {g : Finset (Finset X)} (hg : IsBinaryTree g) :
-    #(univ.filter fun s : QuartetTree X => Displays g s) = (Fintype.card X).choose 4 := by
-  rw [← card_univ, ← card_powersetCard]
-  refine card_bij (fun s _ => s.taxa) (fun s _ => mem_powersetCard.2 ⟨subset_univ _, s.card_taxa⟩)
-    (fun s hs s' hs' h => hg.isUnrootedTree.displays_unique (mem_filter.1 hs).2
-      (mem_filter.1 hs').2 h) (fun q hq => ?_)
-  obtain ⟨s, hs, hd⟩ := hg.exists_displays (mem_powersetCard.1 hq).2
-  exact ⟨s, mem_filter.2 ⟨mem_univ s, hd⟩, mem_treesOn.1 hs⟩
+@[deprecated (since := "2026-12-14")] alias card_displays_eq_choose :=
+  IsBinaryTree.card_displays_eq_choose
 
 /-- Counting pairs: the number of gene trees with a property, summed over the quartet trees, is the
 number of quartet trees, summed over the gene trees. -/
@@ -76,7 +68,7 @@ theorem wq_multiset {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (h𝒯 : ∀ 
     ∑ s, geneWeight 𝒯 s = k * (Fintype.card X).choose 4 := by
   unfold geneWeight quartetCount
   rw [sum_card_filter_comm (fun i s => Displays (id (𝒯 i)) s)]
-  simp only [id, card_displays_eq_choose (h𝒯 _), sum_const, card_univ, Fintype.card_fin,
+  simp only [id, (h𝒯 _).card_displays_eq_choose, sum_const, card_univ, Fintype.card_fin,
     nsmul_eq_mul]
 
 /-- **The WQ score** (`wq`, Section 2: "the number of quartet trees from this multi-set that the

@@ -143,61 +143,12 @@ theorem countP_mem_eq_card {l : List X} (hl : l.Nodup) (A : Finset X) :
 
 /-- In a family of nested or disjoint nonempty sets, the children of the union of two disjoint
 members are those two members. -/
+@[deprecated "use `Phylogenetics.childClusters_eq_pair hlam hB hC hBC (hne B hB) (hne C hC)`"
+  (since := "2026-12-14")]
 theorem childClusters_union {H : Finset (Finset X)} (hne : ∀ A ∈ H, A.Nonempty)
     (hlam : ∀ A ∈ H, ∀ B ∈ H, A ⊆ B ∨ B ⊆ A ∨ Disjoint A B) {B C : Finset X} (hB : B ∈ H)
-    (hC : C ∈ H) (hBC : Disjoint B C) : childClusters H (B ∪ C) = {B, C} := by
-  obtain ⟨b, hb⟩ := hne B hB
-  obtain ⟨c, hc⟩ := hne C hC
-  have hBu : B ⊂ B ∪ C := (ssubset_iff_of_subset subset_union_left).2
-    ⟨c, mem_union_right _ hc, fun h => disjoint_left.1 hBC h hc⟩
-  have hCu : C ⊂ B ∪ C := (ssubset_iff_of_subset subset_union_right).2
-    ⟨b, mem_union_left _ hb, fun h => disjoint_left.1 hBC hb h⟩
-  -- a member strictly between `B` (or `C`) and `B ∪ C` does not exist
-  have between : ∀ {D E}, D ∈ H → E ∈ H → Disjoint D E → D ∪ E = B ∪ C → D ⊂ B ∪ C →
-      ∀ F ∈ H, D ⊂ F → ¬ F ⊂ B ∪ C := by
-    intro D E hD hE hDE hDEu _ F hF hDF hFu
-    obtain ⟨e, he⟩ := hne E hE
-    obtain ⟨d, hd⟩ := hne D hD
-    rcases hlam F hF E hE with h | h | h
-    · exact disjoint_left.1 hDE hd (h (hDF.subset hd))
-    · exact not_subset_of_ssubset hFu (by rw [← hDEu]; exact union_subset hDF.subset h)
-    · refine not_subset_of_ssubset hDF fun x hx => ?_
-      have : x ∈ D ∪ E := hDEu ▸ hFu.subset hx
-      rcases mem_union.1 this with h' | h'
-      · exact h'
-      · exact absurd h' (disjoint_left.1 h hx)
-  ext D
-  simp only [mem_childClusters, mem_insert, mem_singleton]
-  constructor
-  · rintro ⟨hD, hDu, hmax⟩
-    rcases hlam D hD B hB with h | h | h
-    · rcases h.lt_or_eq with h | h
-      · exact absurd hBu (hmax B hB h)
-      · exact Or.inl h
-    · rcases hlam D hD C hC with h' | h' | h'
-      · obtain ⟨x, hx⟩ := hne B hB
-        exact absurd (h' (h hx)) (disjoint_left.1 hBC hx)
-      · exact absurd (union_subset h h') (not_subset_of_ssubset hDu)
-      · refine Or.inl (Subset.antisymm (fun x hx => ?_) h)
-        rcases mem_union.1 (hDu.subset hx) with h'' | h''
-        · exact h''
-        · exact absurd h'' (disjoint_left.1 h' hx)
-    · refine Or.inr (Subset.antisymm (fun x hx => ?_) ?_)
-      · rcases mem_union.1 (hDu.subset hx) with h'' | h''
-        · exact absurd h'' (disjoint_left.1 h hx)
-        · exact h''
-      · rcases hlam D hD C hC with h' | h' | h'
-        · rcases h'.lt_or_eq with h'' | h''
-          · exact absurd hCu (hmax C hC h'')
-          · exact h''.ge
-        · exact h'
-        · obtain ⟨d, hd⟩ := hne D hD
-          rcases mem_union.1 (hDu.subset hd) with h'' | h''
-          · exact absurd h'' (disjoint_left.1 h hd)
-          · exact absurd h'' (disjoint_left.1 h' hd)
-  · rintro (rfl | rfl)
-    · exact ⟨hB, hBu, between hB hC hBC rfl hBu⟩
-    · exact ⟨hC, hCu, between hC hB hBC.symm (union_comm _ _) hCu⟩
+    (hC : C ∈ H) (hBC : Disjoint B C) : childClusters H (B ∪ C) = {B, C} :=
+  childClusters_eq_pair hlam hB hC hBC (hne B hB) (hne C hC)
 
 omit [Fintype X] in
 /-- The subtrees below an internal node have their taxa among the clusters of the gene tree. -/
@@ -227,15 +178,15 @@ theorem mem_map_internalNodes {t : GeneTree X} (hnd : t.leaves.Nodup) {K : Finse
     rintro rfl
     simp
   | node l r ihl ihr =>
-    have hdis := GeneTree.disjoint_leafSet hnd
+    have hdis := Phylogenetics.GeneTree.disjoint_leafSet hnd
     simp only [GeneTree.leaves, List.nodup_append] at hnd
     simp only [GeneTree.internalNodes, List.map_append, List.map_cons, List.map_nil,
       List.mem_append, List.mem_singleton, GeneTree.clusters, mem_insert, mem_union,
       ihl hnd.1, ihr hnd.2.1]
     have h2 : 2 ≤ #(l.leafSet ∪ r.leafSet) := by
       rw [card_union_of_disjoint hdis]
-      have := card_pos.2 (GeneTree.nonempty_of_mem_clusters l.leafSet_mem_clusters)
-      have := card_pos.2 (GeneTree.nonempty_of_mem_clusters r.leafSet_mem_clusters)
+      have := card_pos.2 (Phylogenetics.GeneTree.nonempty_of_mem_clusters l.leafSet_mem_clusters)
+      have := card_pos.2 (Phylogenetics.GeneTree.nonempty_of_mem_clusters r.leafSet_mem_clusters)
       omega
     constructor
     · rintro ((⟨h, h'⟩ | ⟨h, h'⟩) | rfl)
@@ -254,7 +205,7 @@ theorem nodup_map_internalNodes {t : GeneTree X} (hnd : t.leaves.Nodup) :
   induction t with
   | leaf x => simp [GeneTree.internalNodes]
   | node l r ihl ihr =>
-    have hdis := GeneTree.disjoint_leafSet hnd
+    have hdis := Phylogenetics.GeneTree.disjoint_leafSet hnd
     have hnd' := hnd
     simp only [GeneTree.leaves, List.nodup_append] at hnd'
     simp only [GeneTree.internalNodes, List.map_append, List.map_cons, List.map_nil]
@@ -262,14 +213,14 @@ theorem nodup_map_internalNodes {t : GeneTree X} (hnd : t.leaves.Nodup) :
         K ⊆ l.leafSet ∧ K.Nonempty := fun K hK => by
       have := (mem_map_internalNodes hnd'.1).1 hK
       exact ⟨GeneTree.subset_leafSet_of_mem_clusters this.1,
-        GeneTree.nonempty_of_mem_clusters this.1⟩
+        Phylogenetics.GeneTree.nonempty_of_mem_clusters this.1⟩
     have hsubr : ∀ K ∈ r.internalNodes.map (fun v => v.1.leafSet ∪ v.2.leafSet),
         K ⊆ r.leafSet ∧ K.Nonempty := fun K hK => by
       have := (mem_map_internalNodes hnd'.2.1).1 hK
       exact ⟨GeneTree.subset_leafSet_of_mem_clusters this.1,
-        GeneTree.nonempty_of_mem_clusters this.1⟩
-    obtain ⟨a, ha⟩ := GeneTree.nonempty_of_mem_clusters l.leafSet_mem_clusters
-    obtain ⟨b, hb⟩ := GeneTree.nonempty_of_mem_clusters r.leafSet_mem_clusters
+        Phylogenetics.GeneTree.nonempty_of_mem_clusters this.1⟩
+    obtain ⟨a, ha⟩ := Phylogenetics.GeneTree.nonempty_of_mem_clusters l.leafSet_mem_clusters
+    obtain ⟨b, hb⟩ := Phylogenetics.GeneTree.nonempty_of_mem_clusters r.leafSet_mem_clusters
     rw [List.nodup_append, List.nodup_append]
     refine ⟨⟨ihl hnd'.1, ihr hnd'.2.1, fun K hK K' hK' e => ?_⟩, List.nodup_singleton _,
       fun K hK K' hK' e => ?_⟩
@@ -290,7 +241,7 @@ it. -/
 theorem alg1 {g : GeneTree X} (hnd : g.leaves.Nodup) (hcov : g.leafSet = univ)
     (A₁ A₂ A₃ : Finset X) :
     weight g A₁ A₂ A₃ = ∑ P ∈ vertices (unroot g.clusters), qiNode A₁ A₂ A₃ P := by
-  have hH := GeneTree.isBinaryHierarchy_clusters hnd hcov
+  have hH := Phylogenetics.GeneTree.isBinaryHierarchy_clusters hnd hcov
   have hb := isBinaryHierarchy_iff_card_childClusters.1 hH
   set H := g.clusters with hH_def
   -- the term of a cluster: `QI` at its node, `0` at the root
@@ -303,11 +254,13 @@ theorem alg1 {g : GeneTree X} (hnd : g.leaves.Nodup) (hcov : g.leafSet = univ)
     rintro ⟨l, r⟩ hv
     have hinf := GeneTree.leaves_infix_of_mem_internalNodes hv
     have hndlr : (l.leaves ++ r.leaves).Nodup := hnd.sublist hinf.sublist
-    have hdis : Disjoint l.leafSet r.leafSet := GeneTree.disjoint_leafSet (l := l) (r := r) hndlr
+    have hdis : Disjoint l.leafSet r.leafSet :=
+      Phylogenetics.GeneTree.disjoint_leafSet (l := l) (r := r) hndlr
     obtain ⟨hndl, hndr, -⟩ := List.nodup_append.1 hndlr
     obtain ⟨hlH, hrH⟩ := leafSet_mem_clusters_of_mem_internalNodes hv
     have hch : childClusters H (l.leafSet ∪ r.leafSet) = {l.leafSet, r.leafSet} :=
-      childClusters_union hH.1.2.2.1 hH.1.2.2.2 hlH hrH hdis
+      childClusters_eq_pair hH.1.2.2.2 hlH hrH hdis
+        (hH.1.2.2.1 _ hlH) (hH.1.2.2.1 _ hrH)
     set K := l.leafSet ∪ r.leafSet with hK
     have cnt : ∀ (t : GeneTree X), t.leaves.Nodup → subtreeCounts A₁ A₂ A₃ t =
         (#(A₁ ∩ t.leafSet), #(A₂ ∩ t.leafSet), #(A₃ ∩ t.leafSet)) := fun t ht => by
@@ -335,8 +288,8 @@ theorem alg1 {g : GeneTree X} (hnd : g.leaves.Nodup) (hcov : g.leafSet = univ)
       rw [QI1_eq]
       simp [interMatrix, F]
     · simp only [θ, hKu, ite_false, hch]
-      obtain ⟨a, ha⟩ := GeneTree.nonempty_of_mem_clusters hlH
-      obtain ⟨b, hb'⟩ := GeneTree.nonempty_of_mem_clusters hrH
+      obtain ⟨a, ha⟩ := Phylogenetics.GeneTree.nonempty_of_mem_clusters hlH
+      obtain ⟨b, hb'⟩ := Phylogenetics.GeneTree.nonempty_of_mem_clusters hrH
       have hrl : r.leafSet ≠ l.leafSet := fun e => disjoint_left.1 hdis (e ▸ hb') hb'
       have hrK : r.leafSet ≠ Kᶜ := fun e => mem_compl.1 (e ▸ hb') (mem_union_right _ hb')
       have hlK : l.leafSet ≠ Kᶜ := fun e => mem_compl.1 (e ▸ ha) (mem_union_left _ ha)
@@ -379,7 +332,7 @@ theorem alg1_sum_weight {k : ℕ} (G : Fin k → GeneTree X)
     (∑ i, weight (G i) A₁ A₂ A₃ : ℝ) =
       tripartitionWeight (geneWeight fun i => unroot (G i).clusters) A₁ A₂ A₃ := by
   have hbin : ∀ i, IsBinaryTree (unroot (G i).clusters) := fun i =>
-    AstralII.GeneTree.isBinaryTree_unroot (hG i).1 (hG i).2
+    GeneTree.isBinaryTree_unroot_clusters (hG i).1 (hG i).2
   rw [eq2 (fun i => unroot (G i).clusters) hbin h₁₂ h₁₃ h₂₃, ← alg1_sum G hG]
   push_cast
   rfl

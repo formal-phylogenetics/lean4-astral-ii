@@ -80,12 +80,8 @@ theorem resolve_compatible {T P : Finset (Finset X)} (hP : P ∈ vertices T) {L�
   · exact Or.inl ((card_le_card (inter_subset_inter_right hAB)).trans (hL₀ B hB).le)
   · exact Or.inr ((card_le_card (inter_subset_inter_right hAB)).trans (hL₀ B hB).le)
 
-/-- Two blocks of a vertex partition that share a taxon are equal. -/
-theorem eq_of_mem_block {T P : Finset (Finset X)} (hP : IsVertexPartition T P)
-    {B B' : Finset X} (hB : B ∈ P) (hB' : B' ∈ P) {z : X} (hz : z ∈ B) (hz' : z ∈ B') :
-    B = B' := by
-  by_contra h
-  exact disjoint_left.1 (hP.pairwiseDisjoint B hB B' hB' h) hz hz'
+@[deprecated (since := "2026-12-14")] alias eq_of_mem_block :=
+  Phylogenetics.TreeMetric.eq_of_mem_block
 
 /-- Lifting a side of a tree on a sample of the node `P` takes its preimage under the map `f` that
 sends each taxon to the sampled taxon of its block: `f` fixes the sample and is constant on each
@@ -105,7 +101,7 @@ theorem exists_liftSide_eq_filter {T P : Finset (Finset X)} (hP : IsVertexPartit
     Subtype.ext (card_le_one.1 (hL₀ C hC).le _ (mem_inter.2 ⟨hy, y.2⟩) _ (mem_inter.2 ⟨hy', y'.2⟩))
   have hblock : ∀ C ∈ P, ∀ z ∈ C, (f z : X) ∈ C := by
     intro C hC z hz
-    rw [eq_of_mem_block hP hC (hB z) hz (hzB z)]
+    rw [TreeMetric.eq_of_mem_block hP hC (hB z) hz (hzB z)]
     exact hfB z
   refine ⟨f, fun y => huniq (B y) (hB y) _ _ (hfB y) (hzB y),
     fun C hC z hz z' hz' => huniq C hC _ _ (hblock C hC z hz) (hblock C hC z' hz'), fun S => ?_⟩
@@ -295,7 +291,7 @@ theorem leaves_pectinate {Y : Type*} (x : Y) (xs : List Y) : (pectinate x xs).le
 /-- The pectinate tree of a list of all the taxa, each once, is a binary unrooted tree. -/
 theorem pectinate_isBinaryTree {x : X} {xs : List X} (hnd : (x :: xs).Nodup)
     (hcov : ∀ y, y ∈ x :: xs) : IsBinaryTree (unroot (pectinate x xs).clusters) := by
-  refine isBinaryTree_iff.2 ⟨_, GeneTree.isBinaryHierarchy_clusters ?_ ?_, rfl⟩
+  refine isBinaryTree_iff.2 ⟨_, Phylogenetics.GeneTree.isBinaryHierarchy_clusters ?_ ?_, rfl⟩
   · rw [leaves_pectinate]
     exact hnd
   · rw [GeneTree.leafSet, leaves_pectinate]

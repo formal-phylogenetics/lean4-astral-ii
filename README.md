@@ -44,7 +44,7 @@ The theorems marked ✓ are compared with their statements in the Challenge
 | Paper | Lean | Statement |
 | --- | --- | --- |
 | Theorem 1 ✓ | [`AstralII.theorem1`](AstralII/Background/Theorem1.lean#L57) | Under the multispecies coalescent on a species tree whose unrooted tree is binary, ASTRAL with any sets of bipartitions `X ⊇ X₀` (those of the gene trees) returns the unrooted species tree with probability tending to 1. |
-| Algorithm 1 ✓ | [`AstralII.alg1`](AstralII/Method/Weight.lean#L290), [`AstralII.alg1_sum`](AstralII/Method/Weight.lean#L368), [`AstralII.alg1_sum_weight`](AstralII/Method/Weight.lean#L376) | WEIGHT, a post-order traversal with a stack, computes each gene tree's term of Eq. (2), however the gene tree is rooted; summed over the gene trees, `w` of Eq. (2), the weight of the tripartition. |
+| Algorithm 1 ✓ | [`AstralII.alg1`](AstralII/Method/Weight.lean#L241), [`AstralII.alg1_sum`](AstralII/Method/Weight.lean#L321), [`AstralII.alg1_sum_weight`](AstralII/Method/Weight.lean#L329) | WEIGHT, a post-order traversal with a stack, computes each gene tree's term of Eq. (2), however the gene tree is rooted; summed over the gene trees, `w` of Eq. (2), the weight of the tripartition. |
 | Theorem 2 ✓ | [`AstralII.theorem2`](AstralII/Method/RunningTime.lean#L97) | ASTRAL-II's search over a given set `X` takes at most `24 n k \|X\|²` operations, for `k ≥ 1` gene trees on `n` taxa. |
 | Section 1 | [`AstralII.intro_factor`](AstralII/Method/RunningTime.lean#L135) | ASTRAL-I's weights cost `n(n - 2)` per tripartition and gene tree, ASTRAL-II's `2n - 1`. |
 | Section 3.3 ✓ | [`AstralII.poly_intact`](AstralII/Method/Polytomies.lean#L506) | For gene trees with polytomies, Eq. (3) at their nodes gives the weights of the tripartitions. |
@@ -96,6 +96,7 @@ E5 refutes; the route check records the uses of results that the paper leaves im
 | [lean4-phylo-species-tree](https://github.com/formal-phylogenetics/lean4-phylo-species-tree) | The hub's library of species tree estimation |
 | [lean4-astral](https://github.com/formal-phylogenetics/lean4-astral) | ASTRAL-I (Mirarab et al. 2014): MQSST, Lemma 1, `QI` and the weights, Theorems 1 and 2 |
 | [lean4-allman2011](https://github.com/formal-phylogenetics/lean4-allman2011) | Allman, Degnan, Rhodes 2011: the probabilities of the unrooted gene trees on four taxa, for every species tree whose unrooted tree on them is resolved |
+| [lean4-phylo-astral](https://github.com/formal-phylogenetics/lean4-phylo-astral) | Through lean4-astral: the library of ASTRAL and the methods built on it, whose dominance of a tree's quartet trees ends lean4-astral's proof of Theorem 2 |
 | [lean4-complexity](https://github.com/vltanh/lean4-complexity) | Through lean4-astral: Cyclic Ordering is NP-complete |
 
 ## Palomar
@@ -113,7 +114,7 @@ lake env lake comparator --config=palomar/AstralII/comparator.json
 ```sh
 lake exe cache get
 lake build
-lake build Phylogenetics PhyloSpeciesTree Astral Allman2011 Complexity
+lake build Phylogenetics PhyloSpeciesTree PhyloAstral Astral Allman2011 Complexity
 lake env lean scripts/Audit.lean
 python3 scripts/route_check.py check docs/AstralII/paper_routes.tsv --accept docs/AstralII/route_differences.tsv
 ```
@@ -128,7 +129,7 @@ build them first.
 | --- | --- |
 | [`AstralII/Background/`](AstralII/Background) | Section 2: the WQ score, tripartitions, Eqs. (1) and (2), the score from the nodes, the dynamic program, Theorem 1 |
 | [`AstralII/Method/`](AstralII/Method) | Section 3: Algorithm 1 and Theorem 2, the similarity and Algorithm 2, the heuristics and Algorithm 3, polytomies, Theorem 3 |
-| [`AstralII/Trees.lean`](AstralII/Trees.lean) | Facts about trees that the proofs use: rooted gene trees, the nodes of binary trees, the star tree |
+| [`AstralII/Trees.lean`](AstralII/Trees.lean) | Facts about trees that the proofs use: the nodes of binary trees, the star tree |
 | [`AstralII/External/`](AstralII/External) | The results of ASTRAL-I that the paper uses, proved from lean4-astral ([README](AstralII/External/Mirarab2014/README.md)), and the four-taxon probabilities of Allman, Degnan, Rhodes 2011, from lean4-allman2011 ([README](AstralII/External/Allman2011/README.md)) |
 | [`AstralII/Defs.lean`](AstralII/Defs.lean), [`AstralII/Bridge.lean`](AstralII/Bridge.lean) | The Challenge's definitions in Mathlib's vocabulary, and their agreement with the library's |
 | [`palomar/AstralII/`](palomar/AstralII) | The Palomar submission |

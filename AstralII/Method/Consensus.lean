@@ -79,19 +79,11 @@ def IsGreedyConsensus {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (t : ℝ) (
   ∃ L, IsGreedyOrder 𝒯 t L ∧ if b then IsBinaryTree gc ∧ greedyFold L ⊆ gc else gc = greedyFold L
 
 /-- Two sides stay compatible when the first is replaced by its complement. -/
+@[deprecated "use `Phylogenetics.Compatible.compl_left`" (since := "2026-12-14")]
 theorem compatible_compl_left {A B : Finset X}
     (h : A ⊆ B ∨ B ⊆ A ∨ Disjoint A B ∨ A ∪ B = univ) :
-    Aᶜ ⊆ B ∨ B ⊆ Aᶜ ∨ Disjoint Aᶜ B ∨ Aᶜ ∪ B = univ := by
-  rcases h with h | h | h | h
-  · refine Or.inr (Or.inr (Or.inr (eq_univ_iff_forall.2 fun x => ?_)))
-    by_cases hx : x ∈ A
-    · exact mem_union_right _ (h hx)
-    · exact mem_union_left _ (mem_compl.2 hx)
-  · exact Or.inr (Or.inr (Or.inl (disjoint_left.2 fun x hxA hxB => mem_compl.1 hxA (h hxB))))
-  · exact Or.inr (Or.inl fun x hxB => mem_compl.2 fun hxA => disjoint_left.1 h hxA hxB)
-  · refine Or.inl fun x hx => ?_
-    have : x ∈ A ∪ B := h ▸ mem_univ x
-    exact (mem_union.1 this).resolve_left (mem_compl.1 hx)
+    Aᶜ ⊆ B ∨ B ⊆ Aᶜ ∨ Disjoint Aᶜ B ∨ Aᶜ ∪ B = univ :=
+  Compatible.compl_left h
 
 /-- Adding to a split family a bipartition with two nonempty sides that conflicts with none of its
 splits gives a split family. -/
@@ -99,7 +91,7 @@ theorem isSplitFamily_insert_compl {T : Finset (Finset X)} (hT : IsSplitFamily T
     (hA : A.Nonempty) (hAc : Aᶜ.Nonempty) (h : CompatibleWith T A) :
     IsSplitFamily (insert A (insert Aᶜ T)) := by
   have hc : ∀ B ∈ T, Aᶜ ⊆ B ∨ B ⊆ Aᶜ ∨ Disjoint Aᶜ B ∨ Aᶜ ∪ B = univ := fun B hB =>
-    compatible_compl_left (h B hB)
+    Compatible.compl_left (h B hB)
   refine ⟨fun B hB => ?_, fun B hB => ?_, fun B hB => ?_,
     fun x => mem_insert_of_mem (mem_insert_of_mem (hT.singleton_mem x)), fun B hB C hC => ?_⟩
   · rcases mem_insert.1 hB with rfl | hB

@@ -114,7 +114,7 @@ theorem theorem2 {k : ℕ} (G : Fin k → GeneTree X)
       ≤ 6 * n * x ^ 2 + 6 * x ^ 2 * (2 * n * k) + 6 * x ^ 2 := by
         -- ASTRAL-I's steps 1 and 3, kept by ASTRAL-II: its supplement's Theorem 1
         have hI := External.Mirarab2014.supp_theorem1 (fun i => unroot (G i).clusters)
-          (fun i => AstralII.GeneTree.isBinaryTree_unroot (hG i).1 (hG i).2) hk h𝒳
+          (fun i => GeneTree.isBinaryTree_unroot_clusters (hG i).1 (hG i).2) hk h𝒳
         unfold astralIIOperations
         exact add_le_add (add_le_add hI.1 (Nat.mul_le_mul h2 hsteps)) hI.2.2.2.1
     _ ≤ 6 * (n * k) * x ^ 2 + 12 * n * k * x ^ 2 + 6 * (n * k) * x ^ 2 := by
@@ -140,7 +140,7 @@ theorem intro_factor {k : ℕ} (G : Fin k → GeneTree X)
         (#(allowedTripartitions 𝒞) * ∑ i, (postOrder (G i)).length) := by
   unfold weightOperations
   have hv : ∀ i, #(vertices (unroot (G i).clusters)) = Fintype.card X - 2 := fun i =>
-    card_vertices_of_isBinaryTree (AstralII.GeneTree.isBinaryTree_unroot (hG i).1 (hG i).2) hn
+    card_vertices_of_isBinaryTree (GeneTree.isBinaryTree_unroot_clusters (hG i).1 (hG i).2) hn
   have hl : ∀ i, (postOrder (G i)).length = 2 * Fintype.card X - 1 := fun i => by
     rw [length_postOrder, length_leaves_eq (hG i).1 (hG i).2]
   simp only [hv, hl, sum_const, card_univ, Fintype.card_fin, smul_eq_mul]
@@ -157,7 +157,7 @@ theorem abs_time {k : ℕ} (G : Fin k → GeneTree X)
         18 * Fintype.card X ^ 2 * k * #𝒳 ^ 2 ∧
       astralIIOperations G (sides 𝒳) ≤ 24 * Fintype.card X * k * #𝒳 ^ 2 :=
   ⟨(External.Mirarab2014.theorem1_time _
-      (fun i => AstralII.GeneTree.isBinaryTree_unroot (hG i).1 (hG i).2) hk h𝒳).trans
+      (fun i => GeneTree.isBinaryTree_unroot_clusters (hG i).1 (hG i).2) hk h𝒳).trans
       (le_of_eq (by ring)),
     theorem2 G hG hk h𝒳⟩
 

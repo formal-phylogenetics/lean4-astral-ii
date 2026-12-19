@@ -2,20 +2,25 @@ module
 
 public import Astral.Approach.Recursion
 public import Phylogenetics.Tree.GeneTree.Basic
+public import Phylogenetics.Tree.GeneTree.Quartets
+public import Phylogenetics.Tree.Star
 public import Phylogenetics.Hierarchy.Counts
 
 /-!
 # Trees: rooted gene trees, the nodes of a binary tree, the star tree
 
-Facts about trees that the paper uses without stating them, proved here for its proofs.
+Facts about trees that the paper uses without stating them.
 
-* `GeneTree.isBinaryHierarchy_clusters`, `GeneTree.isBinaryTree_unroot`: a rooted gene tree whose
-  leaves are the taxa, each once, is a binary hierarchy, and its unrooted tree is binary.
+* A rooted gene tree whose leaves are the taxa, each once, is a binary hierarchy, and its unrooted
+  tree is binary: lean4-phylogenetics's `Phylogenetics.GeneTree.isBinaryHierarchy_clusters` and
+  `Phylogenetics.GeneTree.isBinaryTree_unroot_clusters`. The names `GeneTree.*` of this file are
+  deprecated aliases of the root's lemmas on gene trees.
 * `vertices_unroot_eq_image`: the nodes of the unrooted tree of a binary hierarchy are its clusters
   other than the root with at least two taxa, each with its children and its complement, distinct
   clusters giving distinct nodes; `card_vertices_of_isBinaryTree`: a binary tree on `n ≥ 2` taxa has
   `n - 2` nodes.
-* `starTree`, `isUnrootedTree_starTree`, `vertices_starTree`: the star tree, and its only node.
+* `starTree`, `isUnrootedTree_starTree`, `vertices_starTree`: the star tree, and its only node;
+  `starTree_eq`: on at least two taxa it is lean4-phylogenetics's `Phylogenetics.starTree`.
 -/
 
 @[expose] public noncomputable section
@@ -31,114 +36,26 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 
 omit [Fintype X] in
 /-- Each leaf of a gene tree gives a singleton cluster. -/
+@[deprecated "use `Phylogenetics.GeneTree.singleton_mem_clusters` with `GeneTree.mem_leafSet`"
+  (since := "2026-12-14")]
 theorem GeneTree.singleton_mem_clusters {t : GeneTree X} {x : X} (hx : x ∈ t.leaves) :
-    {x} ∈ t.clusters := by
-  induction t with
-  | leaf y =>
-    simp only [GeneTree.leaves, List.mem_singleton] at hx
-    subst hx
-    simp [GeneTree.clusters]
-  | node l r ihl ihr =>
-    simp only [GeneTree.leaves, List.mem_append] at hx
-    simp only [GeneTree.clusters, mem_insert, mem_union]
-    rcases hx with hx | hx
-    · exact Or.inr (Or.inl (ihl hx))
-    · exact Or.inr (Or.inr (ihr hx))
+    {x} ∈ t.clusters :=
+  Phylogenetics.GeneTree.singleton_mem_clusters (GeneTree.mem_leafSet.2 hx)
 
-omit [Fintype X] in
-/-- The clusters of a gene tree are nonempty. -/
-theorem GeneTree.nonempty_of_mem_clusters {t : GeneTree X} {C : Finset X} (hC : C ∈ t.clusters) :
-    C.Nonempty := by
-  induction t with
-  | leaf y =>
-    simp only [GeneTree.clusters, mem_singleton] at hC
-    subst hC
-    exact singleton_nonempty y
-  | node l r ihl ihr =>
-    simp only [GeneTree.clusters, mem_insert, mem_union] at hC
-    rcases hC with rfl | hC | hC
-    · obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil _ l.leaves_ne_nil
-      exact ⟨x, mem_union_left _ (GeneTree.mem_leafSet.2 hx)⟩
-    · exact ihl hC
-    · exact ihr hC
+@[deprecated (since := "2026-12-14")] alias GeneTree.nonempty_of_mem_clusters :=
+  Phylogenetics.GeneTree.nonempty_of_mem_clusters
 
-omit [Fintype X] in
-/-- With distinct leaf labels, the taxa below the two children of a node are disjoint. -/
-theorem GeneTree.disjoint_leafSet {l r : GeneTree X} (hnd : (GeneTree.node l r).leaves.Nodup) :
-    Disjoint l.leafSet r.leafSet := by
-  simp only [GeneTree.leaves, List.nodup_append] at hnd
-  exact disjoint_left.2 fun x hxl hxr =>
-    hnd.2.2 x (GeneTree.mem_leafSet.1 hxl) x (GeneTree.mem_leafSet.1 hxr) rfl
+@[deprecated (since := "2026-12-14")] alias GeneTree.disjoint_leafSet :=
+  Phylogenetics.GeneTree.disjoint_leafSet
 
-omit [Fintype X] in
-/-- The clusters of a gene tree with distinct leaf labels are nested or disjoint. -/
-theorem GeneTree.laminar {t : GeneTree X} (hnd : t.leaves.Nodup) {C D : Finset X}
-    (hC : C ∈ t.clusters) (hD : D ∈ t.clusters) : C ⊆ D ∨ D ⊆ C ∨ Disjoint C D := by
-  induction t with
-  | leaf y =>
-    simp only [GeneTree.clusters, mem_singleton] at hC hD
-    subst hC hD
-    exact Or.inl Subset.rfl
-  | node l r ihl ihr =>
-    have hdis := GeneTree.disjoint_leafSet hnd
-    simp only [GeneTree.leaves, List.nodup_append] at hnd
-    have hsub : ∀ {E}, E ∈ (GeneTree.node l r).clusters → E ⊆ l.leafSet ∪ r.leafSet := fun hE => by
-      have := GeneTree.subset_leafSet_of_mem_clusters hE
-      rwa [GeneTree.leafSet_node] at this
-    simp only [GeneTree.clusters, mem_insert, mem_union] at hC hD
-    rcases hC with rfl | hC | hC
-    · exact Or.inr (Or.inl (hsub (by simp [GeneTree.clusters]; tauto)))
-    · rcases hD with rfl | hD | hD
-      · exact Or.inl ((GeneTree.subset_leafSet_of_mem_clusters hC).trans subset_union_left)
-      · exact ihl hnd.1 hC hD
-      · exact Or.inr (Or.inr (hdis.mono (GeneTree.subset_leafSet_of_mem_clusters hC)
-          (GeneTree.subset_leafSet_of_mem_clusters hD)))
-    · rcases hD with rfl | hD | hD
-      · exact Or.inl ((GeneTree.subset_leafSet_of_mem_clusters hC).trans subset_union_right)
-      · exact Or.inr (Or.inr (hdis.symm.mono (GeneTree.subset_leafSet_of_mem_clusters hC)
-          (GeneTree.subset_leafSet_of_mem_clusters hD)))
-      · exact ihr hnd.2.1 hC hD
+@[deprecated (since := "2026-12-14")] alias GeneTree.laminar :=
+  Phylogenetics.GeneTree.clusters_laminar
 
-omit [Fintype X] in
-/-- In a gene tree with distinct leaf labels, every cluster with at least two taxa is the union of
-two disjoint clusters, those of the children of its node. -/
-theorem GeneTree.exists_union {t : GeneTree X} (hnd : t.leaves.Nodup) {A : Finset X}
-    (hA : A ∈ t.clusters) (h2 : 2 ≤ #A) :
-    ∃ B ∈ t.clusters, ∃ C ∈ t.clusters, Disjoint B C ∧ B ∪ C = A := by
-  induction t with
-  | leaf y =>
-    simp only [GeneTree.clusters, mem_singleton] at hA
-    subst hA
-    simp at h2
-  | node l r ihl ihr =>
-    have hdis := GeneTree.disjoint_leafSet hnd
-    simp only [GeneTree.leaves, List.nodup_append] at hnd
-    have hmem : ∀ {E}, E ∈ l.clusters ∪ r.clusters → E ∈ (GeneTree.node l r).clusters :=
-      fun hE => by simp only [GeneTree.clusters]; exact mem_insert_of_mem hE
-    simp only [GeneTree.clusters, mem_insert, mem_union] at hA
-    rcases hA with rfl | hA | hA
-    · exact ⟨_, hmem (mem_union_left _ l.leafSet_mem_clusters), _,
-        hmem (mem_union_right _ r.leafSet_mem_clusters), hdis, rfl⟩
-    · obtain ⟨B, hB, C, hC, h⟩ := ihl hnd.1 hA
-      exact ⟨B, hmem (mem_union_left _ hB), C, hmem (mem_union_left _ hC), h⟩
-    · obtain ⟨B, hB, C, hC, h⟩ := ihr hnd.2.1 hA
-      exact ⟨B, hmem (mem_union_right _ hB), C, hmem (mem_union_right _ hC), h⟩
+@[deprecated (since := "2026-12-14")] alias GeneTree.isBinaryHierarchy_clusters :=
+  Phylogenetics.GeneTree.isBinaryHierarchy_clusters
 
-/-- The clusters of a rooted gene tree whose leaves are the taxa, each once, form a binary
-hierarchy. -/
-theorem GeneTree.isBinaryHierarchy_clusters {g : GeneTree X} (hnd : g.leaves.Nodup)
-    (hcov : g.leafSet = univ) : IsBinaryHierarchy g.clusters := by
-  refine ⟨⟨hcov ▸ g.leafSet_mem_clusters, fun x => GeneTree.singleton_mem_clusters ?_,
-    fun A hA => GeneTree.nonempty_of_mem_clusters hA,
-    fun A hA B hB => GeneTree.laminar hnd hA hB⟩,
-    fun A hA h2 => GeneTree.exists_union hnd hA h2⟩
-  rw [← GeneTree.mem_leafSet, hcov]
-  exact mem_univ x
-
-/-- The unrooted tree of a rooted gene tree whose leaves are the taxa, each once, is binary. -/
-theorem GeneTree.isBinaryTree_unroot {g : GeneTree X} (hnd : g.leaves.Nodup)
-    (hcov : g.leafSet = univ) : IsBinaryTree (unroot g.clusters) :=
-  isBinaryTree_iff.2 ⟨_, GeneTree.isBinaryHierarchy_clusters hnd hcov, rfl⟩
+@[deprecated (since := "2026-12-14")] alias GeneTree.isBinaryTree_unroot :=
+  Phylogenetics.GeneTree.isBinaryTree_unroot_clusters
 
 /-! ### The nodes of a binary tree -/
 
@@ -224,43 +141,20 @@ theorem card_vertices_of_isBinaryTree {T : Finset (Finset X)} (hT : IsBinaryTree
 def starTree : Finset (Finset X) :=
   univ.image (fun x => ({x} : Finset X)) ∪ univ.image (fun x => ({x} : Finset X)ᶜ)
 
+/-- With at least two taxa, the star tree is lean4-phylogenetics's star tree
+`Phylogenetics.starTree`, whose sides are those of the singletons and their complements that are
+nonempty and proper. -/
+theorem starTree_eq (hn : 2 ≤ Fintype.card X) :
+    (starTree : Finset (Finset X)) = Phylogenetics.starTree X :=
+  (starTree_eq_of_two_le hn).symm
+
 /-- With at least two taxa, the star tree is an unrooted tree. (With one taxon it holds the empty
 set.) -/
 theorem isUnrootedTree_starTree (hn : 2 ≤ Fintype.card X) :
     IsUnrootedTree (starTree : Finset (Finset X)) := by
-  have hne : (univ : Finset X).Nonempty := card_pos.1 (by rw [card_univ]; omega)
-  have hsu : ∀ x : X, ({x} : Finset X) ≠ univ := fun x e => by
-    have := congrArg card e
-    rw [card_singleton, card_univ] at this
-    omega
-  refine ⟨insert univ (univ.image fun x => ({x} : Finset X)),
-    ⟨mem_insert_self _ _, fun x => mem_insert_of_mem (mem_image_of_mem _ (mem_univ x)), ?_, ?_⟩, ?_⟩
-  · intro A hA
-    rcases mem_insert.1 hA with rfl | hA
-    · exact hne
-    · obtain ⟨x, -, rfl⟩ := mem_image.1 hA
-      exact singleton_nonempty x
-  · intro A hA B hB
-    rcases mem_insert.1 hA with rfl | hA
-    · exact Or.inr (Or.inl (subset_univ B))
-    rcases mem_insert.1 hB with rfl | hB
-    · exact Or.inl (subset_univ A)
-    obtain ⟨x, -, rfl⟩ := mem_image.1 hA
-    obtain ⟨y, -, rfl⟩ := mem_image.1 hB
-    by_cases hxy : x = y
-    · exact Or.inl (by rw [hxy])
-    · exact Or.inr (Or.inr (disjoint_singleton.2 hxy))
-  · ext A
-    simp only [starTree, unroot, mem_union, mem_erase, mem_insert, mem_image, mem_univ, true_and]
-    constructor
-    · rintro (⟨hA, rfl | ⟨x, rfl⟩⟩ | ⟨B, ⟨hB, rfl | ⟨x, rfl⟩⟩, rfl⟩)
-      · exact absurd rfl hA
-      · exact Or.inl ⟨x, rfl⟩
-      · exact absurd rfl hB
-      · exact Or.inr ⟨x, rfl⟩
-    · rintro (⟨x, rfl⟩ | ⟨x, rfl⟩)
-      · exact Or.inl ⟨hsu x, Or.inr ⟨x, rfl⟩⟩
-      · exact Or.inr ⟨{x}, ⟨hsu x, Or.inr ⟨x, rfl⟩⟩, rfl⟩
+  have : Nonempty X := Fintype.card_pos_iff.1 (by omega)
+  rw [starTree_eq hn]
+  exact Phylogenetics.isUnrootedTree_starTree
 
 /-- With at least three taxa, the star tree has one node, which divides the taxa into
 singletons. -/

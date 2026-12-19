@@ -119,7 +119,7 @@ theorem mem_sides_iff {𝒳 : Finset (Finset (Finset X))} (h𝒳 : ∀ b ∈ �
   · intro h
     obtain ⟨b, hb, hAb⟩ := mem_biUnion.1 h
     obtain ⟨B, -, -, rfl⟩ := h𝒳 b hb
-    simp only [bipartition, id, mem_insert, mem_singleton] at hAb
+    simp only [id, mem_insert, mem_singleton] at hAb
     rcases hAb with rfl | rfl
     · exact hb
     · simpa [bipartition, pair_comm] using hb
